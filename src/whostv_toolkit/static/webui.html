@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whos Toolkit</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg: #08090c;
+    --panel: rgba(255,255,255,.04);
+    --panel-2: rgba(255,255,255,.07);
+    --border: rgba(255,255,255,.09);
+    --text: #e8eaf0;
+    --muted: #8b90a0;
+    --accent: #6c5ce7;
+    --accent-2: #00d2ff;
+    --green: #00e5a0;
+    --amber: #ffb454;
+    --red: #ff5d73;
+    --radius: 14px;
+    --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(600px 400px at 85% -10%, rgba(108,92,231,.16), transparent 60%),
+      radial-gradient(500px 350px at 0% 110%, rgba(0,210,255,.10), transparent 60%);
+  }
+  .app { display: flex; height: 100vh; position: relative; z-index: 1; }
+
+  /* sidebar */
+  .sidebar {
+    width: 224px; padding: 20px 14px; display: flex; flex-direction: column;
+    gap: 6px; border-right: 1px solid var(--border); background: rgba(10,11,15,.6);
+    backdrop-filter: blur(20px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 22px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; color: #fff;
+    box-shadow: 0 4px 20px rgba(108,92,231,.4);
+  }
+  .brand-name { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+    border-radius: 10px; color: var(--muted); cursor: pointer;
+    transition: all .18s ease; border: 1px solid transparent; user-select: none;
+  }
+  .nav-item:hover { color: var(--text); background: var(--panel); }
+  .nav-item.active {
+    color: #fff; background: linear-gradient(135deg, rgba(108,92,231,.22), rgba(0,210,255,.14));
+    border-color: rgba(108,92,231,.35);
+    box-shadow: inset 0 0 20px rgba(108,92,231,.08);
+  }
+  .nav-item i { width: 18px; height: 18px; flex: none; }
+  .sidebar-footer { margin-top: auto; padding: 12px 10px; font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none;
+    box-shadow: 0 0 8px currentColor; }
+  .dot.ok { background: var(--green); }
+
+  /* main */
+  .main { flex: 1; overflow-y: auto; padding: 28px 34px 60px; }
+  .page { display: none; max-width: 1080px; margin: 0 auto; animation: fade .25s ease; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
+  .page-title span { background: linear-gradient(90deg, #fff, var(--accent-2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  .page-desc { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; position: relative; overflow: hidden; }
+  .stat::after { content: ""; position: absolute; inset: auto -20% -60% auto; width: 70%; height: 70%;
+    background: radial-gradient(circle, rgba(108,92,231,.18), transparent 70%); }
+  .stat-label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .stat-value { font-size: 30px; font-weight: 800; margin-top: 8px; font-family: var(--mono); letter-spacing: -.5px; }
+  .stat-value em { font-style: normal; font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+
+  /* cards */
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; margin-bottom: 18px; }
+  .card-title { font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-title i { width: 15px; height: 15px; color: var(--accent-2); }
+
+  /* table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .8px;
+    text-transform: uppercase; padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .code { font-family: var(--mono); font-size: 12.5px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; }
+  .badge.ok { background: rgba(0,229,160,.12); color: var(--green); }
+  .badge.warn { background: rgba(255,180,84,.12); color: var(--amber); }
+  .badge.err { background: rgba(255,93,115,.12); color: var(--red); }
+  .badge.idle { background: rgba(255,255,255,.07); color: var(--muted); }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s ease; font-family: inherit;
+  }
+  .btn:hover { border-color: rgba(108,92,231,.5); background: rgba(108,92,231,.12); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #4a3fd0); border: none; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.15); }
+  .btn.danger:hover { border-color: rgba(255,93,115,.5); background: rgba(255,93,115,.12); color: var(--red); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+  .btn i { width: 15px; height: 15px; }
+
+  /* forms */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  input, textarea, select {
+    width: 100%; padding: 10px 13px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(0,0,0,.25); color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: rgba(108,92,231,.6); }
+  .row { display: flex; gap: 14px; }
+  .row > * { flex: 1; }
+
+  /* log */
+  .log {
+    background: #05060a; border: 1px solid var(--border); border-radius: 10px;
+    font-family: var(--mono); font-size: 12px; line-height: 1.7; padding: 14px 16px;
+    height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .log .ok-line { color: var(--green); }
+  .log .err-line { color: var(--red); }
+  .log .info-line { color: var(--muted); }
+  .log .accent-line { color: var(--accent-2); }
+
+  /* upload */
+  .upload-zone {
+    border: 2px dashed rgba(108,92,231,.35); border-radius: var(--radius); padding: 46px 20px;
+    text-align: center; cursor: pointer; transition: all .2s; background: rgba(108,92,231,.03);
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent-2); background: rgba(0,210,255,.05); }
+  .upload-zone i { width: 40px; height: 40px; color: var(--accent-2); margin-bottom: 12px; }
+  .upload-zone p { color: var(--muted); font-size: 13px; }
+  .upload-zone p b { color: var(--text); }
+
+  /* results */
+  .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .result-item {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 15px; display: flex; align-items: center; gap: 12px; transition: all .15s;
+  }
+  .result-item:hover { border-color: rgba(108,92,231,.5); transform: translateY(-1px); }
+  .result-idx { font-family: var(--mono); font-size: 12px; color: var(--accent-2); flex: none; }
+  .result-code { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+  .result-url { font-size: 11px; color: var(--muted); text-decoration: none; margin-left: auto; flex: none; }
+  .result-url:hover { color: var(--accent-2); }
+  .empty { color: var(--muted); font-size: 13px; padding: 30px 0; text-align: center; }
+
+  .action-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.2); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .mt { margin-top: 14px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  @media (max-width: 900px) {
+    .sidebar { width: 64px; padding: 16px 8px; }
+    .brand-name, .brand-sub, .nav-item span, .sidebar-footer span { display: none; }
+    .nav-item { justify-content: center; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .main { padding: 20px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i data-lucide="search"></i></div>
+      <div>
+        <div class="brand-name">Whos Toolkit</div>
+        <div class="brand-sub">Control Panel</div>
+      </div>
+    </div>
+    <div class="nav-item active" data-page="overview"><i data-lucide="layout-dashboard"></i><span>总览</span></div>
+    <div class="nav-item" data-page="accounts"><i data-lucide="users"></i><span>账号库</span></div>
+    <div class="nav-item" data-page="register"><i data-lucide="user-plus"></i><span>批量注册</span></div>
+    <div class="nav-item" data-page="signin"><i data-lucide="calendar-check"></i><span>自动签到</span></div>
+    <div class="nav-item" data-page="search"><i data-lucide="image"></i><span>搜图</span></div>
+    <div class="nav-item" data-page="textsearch"><i data-lucide="text-search"></i><span>番号检索</span></div>
+    <div class="sidebar-footer">
+      <span class="dot" id="engine-dot"></span>
+      <span id="engine-label">engine</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 总览 -->
+    <section class="page active" id="page-overview">
+      <div class="page-head">
+        <div>
+          <div class="page-title">运行<span>总览</span></div>
+          <div class="page-desc">账号池 · 积分 · 引擎状态</div>
+        </div>
+        <button class="btn" onclick="refreshOverview()"><i data-lucide="refresh-cw"></i>刷新</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-label"><i data-lucide="users" style="width:14px;height:14px"></i>账号总数</div>
+          <div class="stat-value" id="st-accounts">–</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="coins" style="width:14px;height:14px"></i>积分池</div>
+          <div class="stat-value" id="st-points">–</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="calendar-check" style="width:14px;height:14px"></i>今日已签到</div>
+          <div class="stat-value" id="st-signed">–</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="zap" style="width:14px;height:14px"></i>请求引擎</div>
+          <div class="stat-value" id="st-engine">–</div></div>
+      </div>
+      <div class="card" style="padding:14px 18px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:12.5px">
+          <i data-lucide="database" style="width:15px;height:15px;color:var(--accent-2);flex:none"></i>
+          <span class="muted">账号数据库：</span>
+          <span class="code" id="st-dbpath">–</span>
+          <span class="muted" id="st-dbmigrated" style="color:var(--amber)"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i data-lucide="terminal"></i>最近活动</div>
+        <div id="ov-log" class="log"><span class="info-line">加载中...</span></div>
+      </div>
+    </section>
+
+    <!-- 账号库 -->
+    <section class="page" id="page-accounts">
+      <div class="page-head">
+        <div>
+          <div class="page-title">账号<span>库</span></div>
+          <div class="page-desc">管理代理 · 积分 · 邀请码</div>
+        </div>
+        <div class="action-bar">
+          <button class="btn" onclick="openAddAccount()"><i data-lucide="plus"></i>手动添加</button>
+          <button class="btn" onclick="loadAccounts()"><i data-lucide="refresh-cw"></i>刷新</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>用户名</th><th>积分</th><th>邀请码</th><th>代理</th>
+              <th>状态</th><th>最后签到</th><th>操作</th>
+            </tr></thead>
+            <tbody id="accounts-body"></tbody>
+          </table>
+        </div>
+        <div class="empty hidden" id="accounts-empty">暂无账号 · 前往「批量注册」创建</div>
+      </div>
+    </section>
+
+    <!-- 注册 -->
+    <section class="page" id="page-register">
+      <div class="page-head">
+        <div>
+          <div class="page-title">批量<span>注册</span></div>
+          <div class="page-desc">自动生成账号密码 · 自动接邀请码 · 自动入库</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="field"><label>注册数量</label>
+            <input type="number" id="reg-count" value="1" min="1" max="50"></div>
+          <div class="field"><label>引擎</label>
+            <select id="reg-engine">
+              <option value="fingerprint">fingerprint (指纹库)</option>
+              <option value="browser" selected>browser (浏览器)</option>
+            </select></div>
+          <div class="field"><label>账号间隔 (秒)</label>
+            <input type="number" id="reg-interval" value="3" min="0" step="0.5"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>代理（单个，可选）</label>
+            <input type="text" id="reg-proxy" placeholder="http://user:pass@host:port"></div>
+          <div class="field"><label>代理列表（每行一个，可选，轮换使用）</label>
+            <textarea id="reg-proxies" rows="3" placeholder="socks5://127.0.0.1:1080&#10;http://user:pass@host:port"></textarea></div>
+        </div>
+        <div class="action-bar" id="reg-controls">
+          <button class="btn primary" id="reg-start" onclick="startRegister()">
+            <i data-lucide="rocket"></i>开始注册</button>
+          <button class="btn hidden" id="reg-pause" onclick="ctrlRegister('pause')">
+            <i data-lucide="pause"></i>暂停</button>
+          <button class="btn hidden" id="reg-resume" onclick="ctrlRegister('resume')">
+            <i data-lucide="play"></i>继续</button>
+          <button class="btn danger hidden" id="reg-abort" onclick="ctrlRegister('abort')">
+            <i data-lucide="square"></i>中止</button>
+          <span class="muted" id="reg-hint"></span>
+          <span class="muted" id="reg-progress"></span>
+        </div>
+        <div class="mt"><div id="reg-log" class="log"><span class="info-line">等待指令</span></div></div>
+      </div>
+    </section>
+
+    <!-- 签到 -->
+    <section class="page" id="page-signin">
+      <div class="page-head">
+        <div>
+          <div class="page-title">自动<span>签到</span></div>
+          <div class="page-desc">每日 +10 积分 · 连续签到奖励</div>
+        </div>
+        <button class="btn primary" id="signin-all-btn" onclick="runSigninAll()">
+          <i data-lucide="calendar-check"></i>立即全部签到</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><i data-lucide="clock"></i>定时签到</div>
+        <div class="action-bar">
+          <button class="btn" id="sch-enable" onclick="toggleSchedule()"></button>
+          <div class="field" style="flex:none;width:180px;margin:0">
+            <label>每天执行时间</label>
+            <input type="time" id="sch-time" value="09:00" onchange="saveSchedule()">
+          </div>
+          <span class="muted" id="sch-status"></span>
+        </div>
+        <div class="mt">
+          <table>
+            <tbody>
+              <tr><th style="width:110px">下次执行</th><td id="sch-next" class="muted">–</td></tr>
+              <tr><th>上次执行</th><td id="sch-last" class="muted">–</td></tr>
+              <tr><th>上次结果</th><td id="sch-summary" class="muted">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i data-lucide="list-checks"></i>签到记录</div>
+        <div id="signin-log" class="log"><span class="info-line">等待指令</span></div>
+      </div>
+    </section>
+
+    <!-- 搜图 -->
+    <section class="page" id="page-search">
+      <div class="page-head">
+        <div>
+          <div class="page-title">图片<span>搜片</span></div>
+          <div class="page-desc">上传截图 · 识别番号</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="upload-zone" id="upload-zone">
+          <i data-lucide="upload-cloud"></i>
+          <p><b>点击上传</b> / 拖入 / 粘贴 截图</p>
+        </div>
+        <input type="file" id="upload-input" accept="image/*" class="hidden">
+        <div class="action-bar mt">
+          <button class="btn primary" id="search-img-btn" onclick="doImageSearch()" disabled>
+            <i data-lucide="image"></i>开始识别</button>
+          <span class="muted" id="img-hint"></span>
+        </div>
+        <div class="mt"><div id="img-log" class="log hidden"><span class="info-line"></span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i data-lucide="search"></i>识别结果</div>
+        <div id="img-results" class="results"><div class="empty">上传截图后开始识别</div></div>
+      </div>
+    </section>
+
+    <!-- 文字搜索 -->
+    <section class="page" id="page-textsearch">
+      <div class="page-head">
+        <div>
+          <div class="page-title">番号<span>检索</span></div>
+          <div class="page-desc">番号 / 演员 / 关键词</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="action-bar">
+          <input type="text" id="ts-query" placeholder="例如 SSNI-452 或 三上悠亜" style="flex:1"
+                 onkeydown="if(event.key==='Enter')doTextSearch()">
+          <button class="btn primary" onclick="doTextSearch()"><i data-lucide="search"></i>搜索</button>
+        </div>
+        <div class="mt"><div id="ts-log" class="log hidden"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i data-lucide="film"></i>搜索结果</div>
+        <div id="ts-results" class="results"><div class="empty">输入关键词开始搜索</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+let selectedFile = null;
+let accountsCache = [];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function fmtPoints(p) { return (p ?? '–') + ' 积分'; }
+
+/* ---- navigation ---- */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    $('#page-' + item.dataset.page).classList.add('active');
+    lucide.createIcons();
+    if (item.dataset.page === 'accounts') loadAccounts();
+    if (item.dataset.page === 'overview') refreshOverview();
+    if (item.dataset.page === 'signin') refreshSchedule();
+  });
+});
+
+/* ---- engine status ---- */
+async function loadEngine() {
+  try {
+    const r = await fetch('/api/health').then(r => r.json());
+    const dot = $('#engine-dot'), label = $('#engine-label');
+    if (r.code === 200000) {
+      dot.classList.add('ok');
+      label.textContent = 'engine: ' + r.data.engine;
+      $('#st-engine').textContent = r.data.engine;
+    } else {
+      label.textContent = 'offline';
+    }
+  } catch (e) {
+    $('#engine-dot').classList.remove('ok');
+    $('#engine-label').textContent = 'offline';
+  }
+}
+
+/* ---- overview ---- */
+async function refreshOverview() {
+  const log = $('#ov-log');
+  log.innerHTML = '';
+  try {
+    const health = await fetch('/api/health').then(r => r.json());
+    const accs = await fetch('/api/accounts').then(r => r.json());
+    const list = (accs.data || []).filter(a => !a.username.startsWith('__'));
+    let points = 0, signed = 0;
+    for (const a of list) {
+      points += (a.points_balance || 0);
+      if (a.last_signin_at) signed++;
+    }
+    $('#st-accounts').innerHTML = list.length + '<em>个</em>';
+    $('#st-points').innerHTML = points + '<em>积分</em>';
+    $('#st-signed').innerHTML = signed + '<em>/' + list.length + '</em>';
+    $('#st-engine').textContent = health.data.engine;
+    $('#st-dbpath').textContent = health.data.db_path || '–';
+    $('#st-dbmigrated').textContent = health.data.migrated_from
+      ? '（已自动迁移旧数据）' : '';
+    list.slice().reverse().slice(0, 20).forEach(a => {
+      log.appendChild(el('span', 'info-line',
+        `[${a.created_at || ''}] 账号 ${a.username} · 积分 ${a.points_balance ?? 0} · 状态 ${a.status || 'ok'}\n`));
+    });
+    if (!list.length) log.appendChild(el('span', 'info-line', '暂无账号\n'));
+  } catch (e) {
+    log.appendChild(el('span', 'err-line', '加载失败: ' + e + '\n'));
+  }
+  loadEngine();
+}
+
+/* ---- accounts ---- */
+async function loadAccounts() {
+  try {
+    const r = await fetch('/api/accounts').then(r => r.json());
+    accountsCache = r.data || [];
+    const body = $('#accounts-body');
+    body.innerHTML = '';
+    const list = accountsCache.filter(a => !a.username.startsWith('__'));
+    $('#accounts-empty').classList.toggle('hidden', list.length > 0);
+    for (const a of list) {
+      const tr = el('tr');
+      tr.appendChild(el('td', 'code', String(a.id)));
+      tr.appendChild(el('td', 'code', a.username));
+      tr.appendChild(el('td', '', fmtPoints(a.points_balance)));
+      tr.appendChild(el('td', 'code', a.invite_code || '–'));
+      tr.appendChild(el('td', 'code', a.proxy ? a.proxy.replace(/:\/\/[^@]+@/, '://***@') : '无'));
+
+      const st = el('td');
+      const badge = el('span', 'badge ' + (a.status === 'ok' ? 'ok' : (a.status === 'error' ? 'err' : 'warn')),
+        a.status || 'ok');
+      st.appendChild(badge);
+      tr.appendChild(st);
+
+      tr.appendChild(el('td', 'muted', a.last_signin_at || '从未'));
+
+      const ops = el('td');
+      const bar = el('div', 'action-bar');
+      bar.style.gap = '6px';
+
+      const btnProxy = el('button', 'btn sm');
+      btnProxy.innerHTML = '<i data-lucide="globe"></i>代理';
+      btnProxy.onclick = () => editProxy(a.id);
+      bar.appendChild(btnProxy);
+
+      const btnSign = el('button', 'btn sm');
+      btnSign.innerHTML = '<i data-lucide="calendar-check"></i>签到';
+      btnSign.onclick = () => signinOne(a.id, btnSign);
+      bar.appendChild(btnSign);
+
+      const btnDel = el('button', 'btn sm danger');
+      btnDel.innerHTML = '<i data-lucide="trash-2"></i>';
+      btnDel.onclick = () => deleteAccount(a.id);
+      bar.appendChild(btnDel);
+
+      ops.appendChild(bar);
+      tr.appendChild(ops);
+      body.appendChild(tr);
+    }
+    lucide.createIcons();
+  } catch (e) { console.error(e); }
+}
+
+function openAddAccount() {
+  const u = prompt('用户名（6-20位，无 @ 空格斜杠）');
+  if (!u) return;
+  const p = prompt('密码（至少6位）');
+  if (!p) return;
+  fetch('/api/accounts', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({username: u, password: p})
+  }).then(r => r.json()).then(r => {
+    if (r.code === 200000) { loadAccounts(); }
+    else alert(r.message);
+  });
+}
+
+function editProxy(id) {
+  const a = accountsCache.find(x => x.id === id);
+  const px = prompt('代理（留空清除）', a.proxy || '');
+  if (px === null) return;
+  fetch('/api/accounts/' + id, {
+    method: 'PATCH', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({proxy: px.trim() || null})
+  }).then(r => r.json()).then(r => {
+    if (r.code === 200000) loadAccounts();
+    else alert(r.message);
+  });
+}
+
+function deleteAccount(id) {
+  const a = accountsCache.find(x => x.id === id);
+  if (!confirm('删除账号 ' + a.username + ' ?')) return;
+  fetch('/api/accounts/' + id, {method: 'DELETE'}).then(r => r.json()).then(r => {
+    if (r.code === 200000) loadAccounts();
+  });
+}
+
+async function signinOne(id, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const r = await fetch('/api/accounts/' + id + '/signin').then(r => r.json());
+    if (r.code === 200000) alert('签到成功 +' + (r.data?.points_earned || 0) + ' 积分');
+    else if (r.code === 400000 && r.message?.includes('已签到')) alert('今日已签到');
+    else alert(r.message || '签到失败');
+  } catch (e) { alert('失败: ' + e); }
+  loadAccounts();
+}
+
+/* ---- register (background task + pause/resume/abort) ---- */
+let regTaskId = null;
+let regPollTimer = null;
+let regLastLogIdx = 0;
+
+function appendLog(logEl, line, cls) {
+  const s = el('span', cls || '', line + '\n');
+  logEl.appendChild(s);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function setRegControls(state) {
+  const running = state === 'running';
+  const paused = state === 'paused';
+  const active = running || paused;
+  $('#reg-start').disabled = active;
+  $('#reg-start').classList.toggle('hidden', active);
+  $('#reg-pause').classList.toggle('hidden', !running);
+  $('#reg-resume').classList.toggle('hidden', !paused);
+  $('#reg-abort').classList.toggle('hidden', !active);
+  $('#reg-hint').textContent = active
+    ? ({running: '注册进行中', paused: '已暂停', aborting: '正在中止...'}[state] || state)
+    : '';
+  lucide.createIcons();
+}
+
+function stopRegPolling() {
+  if (regPollTimer) { clearInterval(regPollTimer); regPollTimer = null; }
+}
+
+async function startRegister() {
+  const log = $('#reg-log');
+  log.innerHTML = '';
+  regLastLogIdx = 0;
+
+  const proxies = $('#reg-proxies').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const payload = {
+    count: parseInt($('#reg-count').value) || 1,
+    engine: $('#reg-engine').value,
+    interval: parseFloat($('#reg-interval').value) || 3,
+    proxy: $('#reg-proxy').value.trim() || null,
+    proxies: proxies.length ? proxies : null
+  };
+  if (!proxies.length && !payload.proxy) payload.proxies = null;
+
+  try {
+    const r = await fetch('/api/register', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    }).then(r => r.json());
+    if (r.code !== 200000) {
+      appendLog(log, '任务创建失败: ' + r.message, 'err-line');
+      return;
+    }
+    regTaskId = r.data.task_id;
+    setRegControls('running');
+    pollRegTask();
+    regPollTimer = setInterval(pollRegTask, 1500);
+  } catch (e) {
+    appendLog(log, '请求异常: ' + e, 'err-line');
+  }
+}
+
+async function pollRegTask() {
+  if (!regTaskId) return;
+  try {
+    const r = await fetch(`/api/register/tasks/${regTaskId}/log?since=${regLastLogIdx}`)
+      .then(r => r.json());
+    if (r.code !== 200000) return;
+    const d = r.data;
+    for (const l of d.logs || []) {
+      appendLog($('#reg-log'), l.text, l.level === 'ok' ? 'ok-line'
+        : l.level === 'err' ? 'err-line' : 'info-line');
+    }
+    regLastLogIdx = d.next;
+    $('#reg-progress').textContent = `${d.done}/${d.total}`;
+    setRegControls(d.state);
+    if (['finished', 'aborted', 'error'].includes(d.state)) {
+      stopRegPolling();
+      regTaskId = null;
+      $('#reg-progress').textContent = d.state === 'finished' ? '完成'
+        : d.state === 'aborted' ? '已中止' : '出错';
+      if (d.state === 'finished') loadAccounts();
+    }
+  } catch (e) { /* 网络抖动忽略 */ }
+}
+
+async function ctrlRegister(action) {
+  if (!regTaskId) return;
+  try {
+    const r = await fetch(`/api/register/tasks/${regTaskId}/${action}`, {method: 'POST'})
+      .then(r => r.json());
+    if (r.code !== 200000) {
+      appendLog($('#reg-log'), r.message || '操作失败', 'err-line');
+      return;
+    }
+    pollRegTask();
+  } catch (e) {
+    appendLog($('#reg-log'), '操作请求失败: ' + e, 'err-line');
+  }
+}
+
+/* ---- signin all + schedule ---- */
+async function runSigninAll() {
+  const btn = $('#signin-all-btn');
+  const log = $('#signin-log');
+  log.innerHTML = '';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>签到中...';
+  try {
+    const r = await fetch('/api/signin/all', {method: 'POST'}).then(r => r.json());
+    if (r.code !== 200000) { appendLog(log, '失败: ' + r.message, 'err-line'); return; }
+    for (const item of r.data || []) {
+      if (item.ok) appendLog(log,
+        `[+] ${item.username}  +${item.points_earned || 0} 积分  (连续 ${item.consecutive_days || 0} 天)`, 'ok-line');
+      else if (item.already) appendLog(log, `[=] ${item.username}  今日已签到`, 'info-line');
+      else appendLog(log, `[-] ${item.username}  ${item.error || item.message || '失败'}`, 'err-line');
+    }
+    refreshSchedule();
+  } catch (e) { appendLog(log, '请求异常: ' + e, 'err-line'); }
+  finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="calendar-check"></i>立即全部签到';
+    lucide.createIcons();
+  }
+}
+
+async function refreshSchedule() {
+  try {
+    const r = await fetch('/api/signin/schedule').then(r => r.json());
+    if (r.code !== 200000) return;
+    const s = r.data;
+    const btn = $('#sch-enable');
+    if (s.enabled) {
+      btn.innerHTML = '<i data-lucide="toggle-right"></i>定时已开启';
+      btn.classList.add('primary');
+    } else {
+      btn.innerHTML = '<i data-lucide="toggle-left"></i>定时关闭';
+      btn.classList.remove('primary');
+    }
+    $('#sch-time').value = s.time || '09:00';
+    $('#sch-next').textContent = s.next_run_at || '–';
+    $('#sch-last').textContent = s.last_run_at
+      ? s.last_run_at + (s.running ? ' (执行中)' : '') : '–';
+    $('#sch-summary').textContent = s.last_summary || '–';
+    $('#sch-status').textContent = s.running ? '执行中...' : '';
+    lucide.createIcons();
+  } catch (e) { /* ignore */ }
+}
+
+async function toggleSchedule() {
+  try {
+    const r = await fetch('/api/signin/schedule', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({enabled: !$('#sch-enable').classList.contains('primary')})
+    }).then(r => r.json());
+    if (r.code !== 200000) return;
+    refreshSchedule();
+  } catch (e) { /* ignore */ }
+}
+
+async function saveSchedule() {
+  const t = $('#sch-time').value;
+  if (!t) return;
+  await fetch('/api/signin/schedule', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({time: t})
+  });
+  refreshSchedule();
+}
+
+/* ---- image search ---- */
+const zone = $('#upload-zone');
+zone.addEventListener('click', () => $('#upload-input').click());
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) setImage(e.dataTransfer.files[0]);
+});
+window.addEventListener('paste', e => {
+  const f = e.clipboardData?.files?.[0];
+  if (f && f.type.startsWith('image/') &&
+      document.querySelector('.nav-item.active')?.dataset.page === 'search') setImage(f);
+});
+$('#upload-input').addEventListener('change', e => {
+  if (e.target.files[0]) setImage(e.target.files[0]);
+  e.target.value = '';
+});
+
+function setImage(file) {
+  selectedFile = file;
+  const url = URL.createObjectURL(file);
+  zone.innerHTML = `<img src="${url}" style="max-height:200px;border-radius:8px;display:block;margin:0 auto;max-width:100%">`;
+  $('#search-img-btn').disabled = false;
+  $('#img-hint').textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+}
+
+async function doImageSearch() {
+  if (!selectedFile) return;
+  const btn = $('#search-img-btn');
+  const log = $('#img-log');
+  log.classList.remove('hidden');
+  log.innerHTML = '';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>识别中...';
+  const fd = new FormData();
+  fd.append('file', selectedFile);
+  fd.append('poll', '1');
+  try {
+    appendLog(log, '上传图片并等待 AI 识别（最长 120s）...', 'info-line');
+    const r = await fetch('/api/search/image', {method: 'POST', body: fd}).then(r => r.json());
+    if (r.code !== 200000) {
+      appendLog(log, '识别失败: ' + r.message, 'err-line');
+      return;
+    }
+    const d = r.data;
+    appendLog(log, `使用账号 ${d.account} (id=${d.account_id}) · engine=${d.engine}`, 'accent-line');
+    appendLog(log, '结果页: ' + d.result_url, 'info-line');
+    const box = $('#img-results');
+    box.innerHTML = '';
+    if (d.matches && d.matches.length) {
+      d.matches.forEach((m, i) => {
+        const item = el('div', 'result-item');
+        item.appendChild(el('span', 'result-idx', '#' + (i + 1)));
+        item.appendChild(el('span', 'result-code', m.code));
+        const a = el('a', 'result-url', '查看 ↗');
+        a.href = m.url; a.target = '_blank';
+        item.appendChild(a);
+        box.appendChild(item);
+      });
+    } else {
+      box.appendChild(el('div', 'empty', '未识别到结果'));
+    }
+  } catch (e) {
+    appendLog(log, '请求异常: ' + e, 'err-line');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="image"></i>开始识别';
+    lucide.createIcons();
+  }
+}
+
+/* ---- text search ---- */
+async function doTextSearch() {
+  const q = $('#ts-query').value.trim();
+  if (!q) return;
+  const log = $('#ts-log');
+  log.classList.remove('hidden');
+  log.innerHTML = '';
+  const box = $('#ts-results');
+  box.innerHTML = '<div class="empty"><span class="spinner"></span> 搜索中...</div>';
+  try {
+    const r = await fetch('/api/search/text?q=' + encodeURIComponent(q)).then(r => r.json());
+    if (r.code !== 200000) {
+      log.appendChild(el('span', 'err-line', '搜索失败: ' + r.message + '\n'));
+      box.innerHTML = '<div class="empty">搜索失败</div>';
+      return;
+    }
+    log.appendChild(el('span', 'accent-line',
+      `账号 ${r.data.account} (id=${r.data.account_id}) · engine=${r.data.engine}\n`));
+    box.innerHTML = '';
+    const list = r.data.results || [];
+    if (!list.length) { box.appendChild(el('div', 'empty', '无结果')); return; }
+    list.forEach((m, i) => {
+      const item = el('div', 'result-item');
+      item.appendChild(el('span', 'result-idx', '#' + (i + 1)));
+      item.appendChild(el('span', 'result-code', m.code));
+      const a = el('a', 'result-url', '查看 ↗');
+      a.href = m.url; a.target = '_blank';
+      item.appendChild(a);
+      box.appendChild(item);
+    });
+  } catch (e) {
+    log.appendChild(el('span', 'err-line', '请求异常: ' + e + '\n'));
+  }
+}
+
+loadEngine();
+refreshOverview();
+</script>
+</body>
+</html>
