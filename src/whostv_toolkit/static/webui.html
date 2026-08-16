@@ -2,863 +2,1931 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Whos Toolkit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WHOS TOOLKIT 控制台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest"></script>
 <style>
   :root {
-    --bg: #08090c;
-    --panel: rgba(255,255,255,.04);
-    --panel-2: rgba(255,255,255,.07);
-    --border: rgba(255,255,255,.09);
-    --text: #e8eaf0;
-    --muted: #8b90a0;
-    --accent: #6c5ce7;
-    --accent-2: #00d2ff;
-    --green: #00e5a0;
-    --amber: #ffb454;
-    --red: #ff5d73;
-    --radius: 14px;
-    --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --bg-base: #0a0b0e;
+    --bg-surface: rgba(16, 19, 27, 0.85);
+    --bg-card: rgba(18, 22, 32, 0.65);
+    --bg-card-hover: rgba(24, 30, 44, 0.8);
+    --bg-input: #0e111a;
+    
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-hover: rgba(255, 255, 255, 0.16);
+    --border-active: #3b82f6;
+    
+    --text-primary: #ffffff;
+    --text-regular: #e2e6ef;
+    --text-muted: #8a92a6;
+    --text-dark: #4e5568;
+    
+    --accent-blue: #3b82f6;
+    --accent-blue-hover: #2563eb;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Plus Jakarta Sans", sans-serif;
+    --font-mono: 'JetBrains Mono', "SF Mono", Menlo, monospace;
+    
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 9999px;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
-    font-size: 14px;
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: #3b82f6;
+    color: #fff;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-base);
+    background-image: 
+      radial-gradient(1000px 500px at 50% -50px, rgba(59, 130, 246, 0.08), transparent 80%),
+      radial-gradient(800px 400px at 100% 100%, rgba(16, 185, 129, 0.03), transparent 70%);
+    font-family: var(--font-ui);
+    color: var(--text-regular);
+    font-size: 13px;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    height: 100vh;
+    width: 100vw;
     overflow: hidden;
   }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background:
-      radial-gradient(600px 400px at 85% -10%, rgba(108,92,231,.16), transparent 60%),
-      radial-gradient(500px 350px at 0% 110%, rgba(0,210,255,.10), transparent 60%);
-  }
-  .app { display: flex; height: 100vh; position: relative; z-index: 1; }
 
-  /* sidebar */
-  .sidebar {
-    width: 224px; padding: 20px 14px; display: flex; flex-direction: column;
-    gap: 6px; border-right: 1px solid var(--border); background: rgba(10,11,15,.6);
-    backdrop-filter: blur(20px);
+  /* =========================================================================
+     Collapsible Sidebar Navigation
+     ========================================================================= */
+  .app-sidebar {
+    width: 220px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-right: 1px solid var(--border-subtle);
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    z-index: 20;
+    user-select: none;
   }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 22px; }
-  .brand-mark {
-    width: 34px; height: 34px; border-radius: 10px; flex: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid; place-items: center; color: #fff;
-    box-shadow: 0 4px 20px rgba(108,92,231,.4);
+
+  .app-sidebar.collapsed {
+    width: 68px;
   }
-  .brand-name { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
-  .brand-sub { font-size: 10.5px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+
+  .sidebar-top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    min-height: 62px;
+  }
+
+  .app-sidebar.collapsed .sidebar-top {
+    padding: 16px 12px 14px;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .brand-prism {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .prism-glyph {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+  }
+
+  .app-sidebar.collapsed .brand-title {
+    display: none;
+  }
+
+  .toggle-sidebar-btn {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .toggle-sidebar-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--border-subtle);
+  }
+
+  .app-sidebar.collapsed .toggle-sidebar-btn {
+    display: none;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .app-sidebar.collapsed .sidebar-nav {
+    padding: 12px 8px;
+    align-items: center;
+  }
+
   .nav-item {
-    display: flex; align-items: center; gap: 11px; padding: 10px 12px;
-    border-radius: 10px; color: var(--muted); cursor: pointer;
-    transition: all .18s ease; border: 1px solid transparent; user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    white-space: nowrap;
   }
-  .nav-item:hover { color: var(--text); background: var(--panel); }
+
+  .app-sidebar.collapsed .nav-item {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .nav-item i {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  .nav-item:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
   .nav-item.active {
-    color: #fff; background: linear-gradient(135deg, rgba(108,92,231,.22), rgba(0,210,255,.14));
-    border-color: rgba(108,92,231,.35);
-    box-shadow: inset 0 0 20px rgba(108,92,231,.08);
+    color: #0a0b0e;
+    background: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
-  .nav-item i { width: 18px; height: 18px; flex: none; }
-  .sidebar-footer { margin-top: auto; padding: 12px 10px; font-size: 11px; color: var(--muted);
-    border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none;
-    box-shadow: 0 0 8px currentColor; }
-  .dot.ok { background: var(--green); }
 
-  /* main */
-  .main { flex: 1; overflow-y: auto; padding: 28px 34px 60px; }
-  .page { display: none; max-width: 1080px; margin: 0 auto; animation: fade .25s ease; }
-  .page.active { display: block; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-  .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
-  .page-title { font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
-  .page-title span { background: linear-gradient(90deg, #fff, var(--accent-2)); -webkit-background-clip: text;
-    background-clip: text; color: transparent; }
-  .page-desc { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
-
-  /* stats */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
-  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px 20px; position: relative; overflow: hidden; }
-  .stat::after { content: ""; position: absolute; inset: auto -20% -60% auto; width: 70%; height: 70%;
-    background: radial-gradient(circle, rgba(108,92,231,.18), transparent 70%); }
-  .stat-label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  .stat-value { font-size: 30px; font-weight: 800; margin-top: 8px; font-family: var(--mono); letter-spacing: -.5px; }
-  .stat-value em { font-style: normal; font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
-
-  /* cards */
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 22px; margin-bottom: 18px; }
-  .card-title { font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-  .card-title i { width: 15px; height: 15px; color: var(--accent-2); }
-
-  /* table */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .8px;
-    text-transform: uppercase; padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
-  tr:hover td { background: rgba(255,255,255,.02); }
-  .code { font-family: var(--mono); font-size: 12.5px; }
-  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
-    font-size: 11px; font-weight: 600; }
-  .badge.ok { background: rgba(0,229,160,.12); color: var(--green); }
-  .badge.warn { background: rgba(255,180,84,.12); color: var(--amber); }
-  .badge.err { background: rgba(255,93,115,.12); color: var(--red); }
-  .badge.idle { background: rgba(255,255,255,.07); color: var(--muted); }
-
-  /* buttons */
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9px;
-    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s ease; font-family: inherit;
+  .nav-item.active i {
+    color: #0a0b0e;
   }
-  .btn:hover { border-color: rgba(108,92,231,.5); background: rgba(108,92,231,.12); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn.primary { background: linear-gradient(135deg, var(--accent), #4a3fd0); border: none; color: #fff; }
-  .btn.primary:hover { filter: brightness(1.15); }
-  .btn.danger:hover { border-color: rgba(255,93,115,.5); background: rgba(255,93,115,.12); color: var(--red); }
-  .btn.sm { padding: 5px 10px; font-size: 12px; }
-  .btn i { width: 15px; height: 15px; }
 
-  /* forms */
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  input, textarea, select {
-    width: 100%; padding: 10px 13px; border-radius: 9px; border: 1px solid var(--border);
-    background: rgba(0,0,0,.25); color: var(--text); font-size: 13px; font-family: inherit; outline: none;
-    transition: border-color .15s;
+  .app-sidebar.collapsed .nav-label {
+    display: none;
   }
-  input:focus, textarea:focus, select:focus { border-color: rgba(108,92,231,.6); }
-  .row { display: flex; gap: 14px; }
-  .row > * { flex: 1; }
 
-  /* log */
-  .log {
-    background: #05060a; border: 1px solid var(--border); border-radius: 10px;
-    font-family: var(--mono); font-size: 12px; line-height: 1.7; padding: 14px 16px;
-    height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+  .sidebar-footer {
+    flex: none;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-  .log .ok-line { color: var(--green); }
-  .log .err-line { color: var(--red); }
-  .log .info-line { color: var(--muted); }
-  .log .accent-line { color: var(--accent-2); }
 
-  /* upload */
-  .upload-zone {
-    border: 2px dashed rgba(108,92,231,.35); border-radius: var(--radius); padding: 46px 20px;
-    text-align: center; cursor: pointer; transition: all .2s; background: rgba(108,92,231,.03);
+  .app-sidebar.collapsed .sidebar-footer {
+    padding: 12px 8px;
+    align-items: center;
   }
-  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent-2); background: rgba(0,210,255,.05); }
-  .upload-zone i { width: 40px; height: 40px; color: var(--accent-2); margin-bottom: 12px; }
-  .upload-zone p { color: var(--muted); font-size: 13px; }
-  .upload-zone p b { color: var(--text); }
 
-  /* results */
-  .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-  .result-item {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
-    padding: 13px 15px; display: flex; align-items: center; gap: 12px; transition: all .15s;
+  .system-node {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-regular);
+    white-space: nowrap;
+    overflow: hidden;
   }
-  .result-item:hover { border-color: rgba(108,92,231,.5); transform: translateY(-1px); }
-  .result-idx { font-family: var(--mono); font-size: 12px; color: var(--accent-2); flex: none; }
-  .result-code { font-family: var(--mono); font-weight: 700; font-size: 13px; }
-  .result-url { font-size: 11px; color: var(--muted); text-decoration: none; margin-left: auto; flex: none; }
-  .result-url:hover { color: var(--accent-2); }
-  .empty { color: var(--muted); font-size: 13px; padding: 30px 0; text-align: center; }
 
-  .action-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.2); border-top-color: #fff;
-    border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .app-sidebar.collapsed .system-node {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius-md);
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--accent-amber);
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .pulse-dot.online {
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+  }
+
+  .app-sidebar.collapsed .sys-label {
+    display: none;
+  }
+
+  .expand-bar-btn {
+    display: none;
+    width: 100%;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+
+  .app-sidebar.collapsed .expand-bar-btn {
+    display: flex;
+  }
+
+  .expand-bar-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* =========================================================================
+     Main Workspace Layout
+     ========================================================================= */
+  .app-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .app-workspace {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 24px 36px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .view-panel {
+    display: none;
+    width: 100%;
+    max-width: 1140px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: all 0.2s ease-out;
+  }
+
+  .view-panel.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .panel-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.2px;
+  }
+
+  .panel-title i {
+    color: var(--accent-blue);
+  }
+
+  .glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .glass-card:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-card-hover);
+  }
+
+  .card-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-label i {
+    width: 14px;
+    height: 14px;
+    color: var(--accent-blue);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-hover);
+  }
+
+  .metric-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .metric-name i {
+    width: 13px;
+    height: 13px;
+    color: var(--accent-blue);
+  }
+
+  .metric-num {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 8px;
+    line-height: 1.1;
+  }
+
+  .metric-num em {
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+
+  .action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-hover);
+  }
+
+  .action-btn:active {
+    transform: translateY(1px);
+  }
+
+  .action-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .action-btn.primary {
+    background: #ffffff;
+    color: #0a0b0e;
+    border: 1px solid #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.12);
+  }
+
+  .action-btn.primary:hover {
+    background: #e6e9f0;
+    border-color: #e6e9f0;
+  }
+
+  .action-btn.accent {
+    background: var(--accent-blue);
+    color: #ffffff;
+    border: 1px solid var(--accent-blue);
+    font-weight: 700;
+  }
+
+  .action-btn.accent:hover {
+    background: var(--accent-blue-hover);
+    border-color: var(--accent-blue-hover);
+  }
+
+  .action-btn.danger {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #f87171;
+  }
+
+  .action-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--accent-red);
+  }
+
+  .action-btn.sm {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: var(--radius-sm);
+  }
+
+  .action-btn i {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .ui-input, .ui-select, .ui-textarea {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .ui-input:focus, .ui-select:focus, .ui-textarea:focus {
+    border-color: var(--accent-blue);
+  }
+
+  .ui-select option {
+    background: #121622;
+    color: #fff;
+  }
+
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+  }
+
+  table.data-table th {
+    padding: 10px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  table.data-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    white-space: nowrap;
+  }
+
+  table.data-table tr:hover td {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .mono-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .status-tag.ok {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+  }
+
+  .status-tag.err {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+  }
+
+  .status-tag.warn {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+  }
+
+  .terminal-view {
+    background: #08090d;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .terminal-view .row-ok { color: #34d399; }
+  .terminal-view .row-err { color: #f87171; }
+  .terminal-view .row-info { color: var(--text-muted); }
+  .terminal-view .row-accent { color: #60a5fa; }
+
+  .vision-dropzone {
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-lg);
+    padding: 42px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.02);
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .vision-dropzone:hover, .vision-dropzone.dragover {
+    border-color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.04);
+  }
+
+  .dropzone-glyph {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    display: grid;
+    place-items: center;
+    color: var(--accent-blue);
+  }
+
+  .dropzone-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .res-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s ease;
+  }
+
+  .res-card:hover {
+    border-color: var(--border-hover);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .res-idx {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #60a5fa;
+    font-weight: 700;
+  }
+
+  .res-code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .res-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-regular);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .res-link:hover {
+    background: #ffffff;
+    color: #0a0b0e;
+    border-color: #ffffff;
+  }
+
+  .empty-row {
+    padding: 36px 0;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-dark);
+  }
+
+  .modal-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(4, 5, 8, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+
+  .modal-shade.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-window {
+    width: 100%;
+    max-width: 420px;
+    background: #12151f;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    transform: scale(0.96);
+    transition: transform 0.18s ease;
+  }
+
+  .modal-shade.active .modal-window {
+    transform: scale(1);
+  }
+
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .modal-heading {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .modal-content {
+    margin-bottom: 20px;
+  }
+
+  .modal-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .hud-stack {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .hud-item {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    background: #141824;
+    border: 1px solid var(--border-hover);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    color: var(--text-primary);
+    transform: translateX(100%);
+    opacity: 0;
+    animation: slide-toast 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slide-toast {
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .hud-item.toast-ok { border-color: #10b981; color: #34d399; }
+  .hud-item.toast-err { border-color: #ef4444; color: #f87171; }
+  .hud-item.toast-info { border-color: #3b82f6; color: #60a5fa; }
+  .hud-item.toast-warn { border-color: #f59e0b; color: #fbbf24; }
+
+  .spin-wheel {
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
   .hidden { display: none !important; }
-  .muted { color: var(--muted); }
-  .mt { margin-top: 14px; }
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 4px; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  @media (max-width: 900px) {
-    .sidebar { width: 64px; padding: 16px 8px; }
-    .brand-name, .brand-sub, .nav-item span, .sidebar-footer span { display: none; }
-    .nav-item { justify-content: center; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .main { padding: 20px 18px 60px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
+
+  @media (max-width: 768px) {
+    .app-sidebar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .app-workspace {
+      padding: 16px 14px 60px;
+    }
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark"><i data-lucide="search"></i></div>
-      <div>
-        <div class="brand-name">Whos Toolkit</div>
-        <div class="brand-sub">Control Panel</div>
+
+<div class="app-shell">
+  <!-- Collapsible Sidebar -->
+  <aside class="app-sidebar" id="app-sidebar">
+    <div class="sidebar-top">
+      <div class="brand-prism" onclick="switchView('overview')">
+        <div class="prism-glyph"><i data-lucide="sparkles" style="width:16px;height:16px;"></i></div>
+        <div class="brand-title">WHOS TOOLKIT</div>
       </div>
+      <button class="toggle-sidebar-btn" id="sidebar-toggle" onclick="toggleSidebar()" title="折叠/展开侧边栏">
+        <i data-lucide="panel-left-close" style="width:16px;height:16px;" id="sidebar-toggle-icon"></i>
+      </button>
     </div>
-    <div class="nav-item active" data-page="overview"><i data-lucide="layout-dashboard"></i><span>总览</span></div>
-    <div class="nav-item" data-page="accounts"><i data-lucide="users"></i><span>账号库</span></div>
-    <div class="nav-item" data-page="register"><i data-lucide="user-plus"></i><span>批量注册</span></div>
-    <div class="nav-item" data-page="signin"><i data-lucide="calendar-check"></i><span>自动签到</span></div>
-    <div class="nav-item" data-page="search"><i data-lucide="image"></i><span>搜图</span></div>
-    <div class="nav-item" data-page="textsearch"><i data-lucide="text-search"></i><span>番号检索</span></div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="overview" onclick="switchView('overview')" title="总览">
+        <i data-lucide="layout-dashboard"></i><span class="nav-label">总览</span>
+      </button>
+      <button class="nav-item" data-view="accounts" onclick="switchView('accounts')" title="账号库">
+        <i data-lucide="users"></i><span class="nav-label">账号库</span>
+      </button>
+      <button class="nav-item" data-view="register" onclick="switchView('register')" title="批量注册">
+        <i data-lucide="user-plus"></i><span class="nav-label">批量注册</span>
+      </button>
+      <button class="nav-item" data-view="signin" onclick="switchView('signin')" title="自动签到">
+        <i data-lucide="calendar-check"></i><span class="nav-label">自动签到</span>
+      </button>
+      <button class="nav-item" data-view="vision" onclick="switchView('vision')" title="图片搜片">
+        <i data-lucide="image"></i><span class="nav-label">图片搜片</span>
+      </button>
+      <button class="nav-item" data-view="keyword" onclick="switchView('keyword')" title="番号检索">
+        <i data-lucide="search"></i><span class="nav-label">番号检索</span>
+      </button>
+    </nav>
+
     <div class="sidebar-footer">
-      <span class="dot" id="engine-dot"></span>
-      <span id="engine-label">engine</span>
+      <div class="system-node" id="sys-node-wrap">
+        <span class="pulse-dot" id="sys-dot"></span>
+        <span class="sys-label" id="sys-engine">连接中</span>
+      </div>
+      <button class="expand-bar-btn" onclick="toggleSidebar()" title="展开侧边栏">
+        <i data-lucide="panel-left-open" style="width:16px;height:16px;"></i>
+      </button>
     </div>
   </aside>
 
-  <main class="main">
-    <!-- 总览 -->
-    <section class="page active" id="page-overview">
-      <div class="page-head">
-        <div>
-          <div class="page-title">运行<span>总览</span></div>
-          <div class="page-desc">账号池 · 积分 · 引擎状态</div>
+  <!-- Main Viewport -->
+  <div class="app-main">
+    <main class="app-workspace">
+      <!-- 01: 总览 -->
+      <section class="view-panel active" id="view-overview">
+        <div class="panel-header">
+          <div class="panel-title"><i data-lucide="activity" style="width:20px;height:20px;"></i>运行总览</div>
+          <button class="action-btn" onclick="refreshOverview()"><i data-lucide="refresh-cw"></i>刷新</button>
         </div>
-        <button class="btn" onclick="refreshOverview()"><i data-lucide="refresh-cw"></i>刷新</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="stat-label"><i data-lucide="users" style="width:14px;height:14px"></i>账号总数</div>
-          <div class="stat-value" id="st-accounts">–</div></div>
-        <div class="stat"><div class="stat-label"><i data-lucide="coins" style="width:14px;height:14px"></i>积分池</div>
-          <div class="stat-value" id="st-points">–</div></div>
-        <div class="stat"><div class="stat-label"><i data-lucide="calendar-check" style="width:14px;height:14px"></i>今日已签到</div>
-          <div class="stat-value" id="st-signed">–</div></div>
-        <div class="stat"><div class="stat-label"><i data-lucide="zap" style="width:14px;height:14px"></i>请求引擎</div>
-          <div class="stat-value" id="st-engine">–</div></div>
-      </div>
-      <div class="card" style="padding:14px 18px">
-        <div style="display:flex;align-items:center;gap:10px;font-size:12.5px">
-          <i data-lucide="database" style="width:15px;height:15px;color:var(--accent-2);flex:none"></i>
-          <span class="muted">账号数据库：</span>
-          <span class="code" id="st-dbpath">–</span>
-          <span class="muted" id="st-dbmigrated" style="color:var(--amber)"></span>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title"><i data-lucide="terminal"></i>最近活动</div>
-        <div id="ov-log" class="log"><span class="info-line">加载中...</span></div>
-      </div>
-    </section>
 
-    <!-- 账号库 -->
-    <section class="page" id="page-accounts">
-      <div class="page-head">
-        <div>
-          <div class="page-title">账号<span>库</span></div>
-          <div class="page-desc">管理代理 · 积分 · 邀请码</div>
-        </div>
-        <div class="action-bar">
-          <button class="btn" onclick="openAddAccount()"><i data-lucide="plus"></i>手动添加</button>
-          <button class="btn" onclick="loadAccounts()"><i data-lucide="refresh-cw"></i>刷新</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th>ID</th><th>用户名</th><th>积分</th><th>邀请码</th><th>代理</th>
-              <th>状态</th><th>最后签到</th><th>操作</th>
-            </tr></thead>
-            <tbody id="accounts-body"></tbody>
-          </table>
-        </div>
-        <div class="empty hidden" id="accounts-empty">暂无账号 · 前往「批量注册」创建</div>
-      </div>
-    </section>
-
-    <!-- 注册 -->
-    <section class="page" id="page-register">
-      <div class="page-head">
-        <div>
-          <div class="page-title">批量<span>注册</span></div>
-          <div class="page-desc">自动生成账号密码 · 自动接邀请码 · 自动入库</div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="row">
-          <div class="field"><label>注册数量</label>
-            <input type="number" id="reg-count" value="1" min="1" max="50"></div>
-          <div class="field"><label>引擎</label>
-            <select id="reg-engine">
-              <option value="fingerprint">fingerprint (指纹库)</option>
-              <option value="browser" selected>browser (浏览器)</option>
-            </select></div>
-          <div class="field"><label>账号间隔 (秒)</label>
-            <input type="number" id="reg-interval" value="3" min="0" step="0.5"></div>
-        </div>
-        <div class="row">
-          <div class="field"><label>代理（单个，可选）</label>
-            <input type="text" id="reg-proxy" placeholder="http://user:pass@host:port"></div>
-          <div class="field"><label>代理列表（每行一个，可选，轮换使用）</label>
-            <textarea id="reg-proxies" rows="3" placeholder="socks5://127.0.0.1:1080&#10;http://user:pass@host:port"></textarea></div>
-        </div>
-        <div class="action-bar" id="reg-controls">
-          <button class="btn primary" id="reg-start" onclick="startRegister()">
-            <i data-lucide="rocket"></i>开始注册</button>
-          <button class="btn hidden" id="reg-pause" onclick="ctrlRegister('pause')">
-            <i data-lucide="pause"></i>暂停</button>
-          <button class="btn hidden" id="reg-resume" onclick="ctrlRegister('resume')">
-            <i data-lucide="play"></i>继续</button>
-          <button class="btn danger hidden" id="reg-abort" onclick="ctrlRegister('abort')">
-            <i data-lucide="square"></i>中止</button>
-          <span class="muted" id="reg-hint"></span>
-          <span class="muted" id="reg-progress"></span>
-        </div>
-        <div class="mt"><div id="reg-log" class="log"><span class="info-line">等待指令</span></div></div>
-      </div>
-    </section>
-
-    <!-- 签到 -->
-    <section class="page" id="page-signin">
-      <div class="page-head">
-        <div>
-          <div class="page-title">自动<span>签到</span></div>
-          <div class="page-desc">每日 +10 积分 · 连续签到奖励</div>
-        </div>
-        <button class="btn primary" id="signin-all-btn" onclick="runSigninAll()">
-          <i data-lucide="calendar-check"></i>立即全部签到</button>
-      </div>
-      <div class="card">
-        <div class="card-title"><i data-lucide="clock"></i>定时签到</div>
-        <div class="action-bar">
-          <button class="btn" id="sch-enable" onclick="toggleSchedule()"></button>
-          <div class="field" style="flex:none;width:180px;margin:0">
-            <label>每天执行时间</label>
-            <input type="time" id="sch-time" value="09:00" onchange="saveSchedule()">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-name"><i data-lucide="users"></i>账号总数</div>
+            <div class="metric-num" id="st-accounts">–</div>
           </div>
-          <span class="muted" id="sch-status"></span>
+          <div class="metric-card">
+            <div class="metric-name"><i data-lucide="coins"></i>积分资产</div>
+            <div class="metric-num" id="st-points">–</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-name"><i data-lucide="check-circle-2"></i>今日已签</div>
+            <div class="metric-num" id="st-signed">–</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-name"><i data-lucide="zap"></i>请求引擎</div>
+            <div class="metric-num" id="st-engine">–</div>
+          </div>
         </div>
-        <div class="mt">
-          <table>
-            <tbody>
-              <tr><th style="width:110px">下次执行</th><td id="sch-next" class="muted">–</td></tr>
-              <tr><th>上次执行</th><td id="sch-last" class="muted">–</td></tr>
-              <tr><th>上次结果</th><td id="sch-summary" class="muted">–</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title"><i data-lucide="list-checks"></i>签到记录</div>
-        <div id="signin-log" class="log"><span class="info-line">等待指令</span></div>
-      </div>
-    </section>
 
-    <!-- 搜图 -->
-    <section class="page" id="page-search">
-      <div class="page-head">
-        <div>
-          <div class="page-title">图片<span>搜片</span></div>
-          <div class="page-desc">上传截图 · 识别番号</div>
+        <div class="glass-card">
+          <div class="card-label"><i data-lucide="database"></i>数据库路径</div>
+          <div class="mono-val" style="color:var(--text-primary);word-break:break-all;" id="st-dbpath">–</div>
         </div>
-      </div>
-      <div class="card">
-        <div class="upload-zone" id="upload-zone">
-          <i data-lucide="upload-cloud"></i>
-          <p><b>点击上传</b> / 拖入 / 粘贴 截图</p>
-        </div>
-        <input type="file" id="upload-input" accept="image/*" class="hidden">
-        <div class="action-bar mt">
-          <button class="btn primary" id="search-img-btn" onclick="doImageSearch()" disabled>
-            <i data-lucide="image"></i>开始识别</button>
-          <span class="muted" id="img-hint"></span>
-        </div>
-        <div class="mt"><div id="img-log" class="log hidden"><span class="info-line"></span></div></div>
-      </div>
-      <div class="card">
-        <div class="card-title"><i data-lucide="search"></i>识别结果</div>
-        <div id="img-results" class="results"><div class="empty">上传截图后开始识别</div></div>
-      </div>
-    </section>
 
-    <!-- 文字搜索 -->
-    <section class="page" id="page-textsearch">
-      <div class="page-head">
-        <div>
-          <div class="page-title">番号<span>检索</span></div>
-          <div class="page-desc">番号 / 演员 / 关键词</div>
+        <div class="glass-card">
+          <div class="card-label"><i data-lucide="terminal"></i>运行日志</div>
+          <div class="terminal-view" id="ov-log"><span class="row-info">等待加载...</span></div>
         </div>
-      </div>
-      <div class="card">
-        <div class="action-bar">
-          <input type="text" id="ts-query" placeholder="例如 SSNI-452 或 三上悠亜" style="flex:1"
-                 onkeydown="if(event.key==='Enter')doTextSearch()">
-          <button class="btn primary" onclick="doTextSearch()"><i data-lucide="search"></i>搜索</button>
+      </section>
+
+      <!-- 02: 账号库 -->
+      <section class="view-panel" id="view-accounts">
+        <div class="panel-header">
+          <div class="panel-title"><i data-lucide="users" style="width:20px;height:20px;"></i>账号管理</div>
+          <div style="display:flex;gap:8px;">
+            <button class="action-btn primary" onclick="modalAddAccount()"><i data-lucide="plus"></i>添加账号</button>
+            <button class="action-btn" onclick="loadAccounts()"><i data-lucide="refresh-cw"></i>刷新</button>
+          </div>
         </div>
-        <div class="mt"><div id="ts-log" class="log hidden"></div></div>
-      </div>
-      <div class="card">
-        <div class="card-title"><i data-lucide="film"></i>搜索结果</div>
-        <div id="ts-results" class="results"><div class="empty">输入关键词开始搜索</div></div>
-      </div>
-    </section>
-  </main>
+
+        <div class="glass-card">
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>用户名</th>
+                  <th>积分余额</th>
+                  <th>邀请码</th>
+                  <th>代理节点</th>
+                  <th>状态</th>
+                  <th>最后签到</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-body"></tbody>
+            </table>
+          </div>
+          <div class="empty-row hidden" id="accounts-empty">暂无账号数据</div>
+        </div>
+      </section>
+
+      <!-- 03: 批量注册 -->
+      <section class="view-panel" id="view-register">
+        <div class="panel-header">
+          <div class="panel-title"><i data-lucide="user-plus" style="width:20px;height:20px;"></i>批量注册</div>
+        </div>
+
+        <div class="glass-card">
+          <div class="form-grid">
+            <div class="form-item">
+              <label class="form-label">注册数量</label>
+              <input type="number" class="ui-input" id="reg-count" value="1" min="1" max="50">
+            </div>
+            <div class="form-item">
+              <label class="form-label">引擎类型</label>
+              <select class="ui-select" id="reg-engine">
+                <option value="browser" selected>browser (浏览器)</option>
+                <option value="fingerprint">fingerprint (指纹库)</option>
+              </select>
+            </div>
+            <div class="form-item">
+              <label class="form-label">间隔秒数</label>
+              <input type="number" class="ui-input" id="reg-interval" value="3" min="0" step="0.5">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-item">
+              <label class="form-label">单个代理</label>
+              <input type="text" class="ui-input" id="reg-proxy" placeholder="http://user:pass@host:port">
+            </div>
+            <div class="form-item">
+              <label class="form-label">代理池矩阵</label>
+              <textarea class="ui-textarea" id="reg-proxies" rows="3" placeholder="socks5://127.0.0.1:1080&#10;http://user:pass@host:port"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <button class="action-btn primary" id="reg-start" onclick="startRegister()"><i data-lucide="play"></i>开始执行</button>
+            <button class="action-btn hidden" id="reg-pause" onclick="ctrlRegister('pause')"><i data-lucide="pause"></i>暂停</button>
+            <button class="action-btn hidden" id="reg-resume" onclick="ctrlRegister('resume')"><i data-lucide="play"></i>继续</button>
+            <button class="action-btn danger hidden" id="reg-abort" onclick="ctrlRegister('abort')"><i data-lucide="square"></i>中止</button>
+            <span class="mono-val" style="color:var(--accent-blue)" id="reg-progress"></span>
+          </div>
+
+          <div class="terminal-view" id="reg-log"><span class="row-info">就绪</span></div>
+        </div>
+      </section>
+
+      <!-- 04: 自动签到 -->
+      <section class="view-panel" id="view-signin">
+        <div class="panel-header">
+          <div class="panel-title"><i data-lucide="calendar-check" style="width:20px;height:20px;"></i>自动签到</div>
+          <button class="action-btn primary" id="signin-all-btn" onclick="runSigninAll()"><i data-lucide="check-check"></i>全部签到</button>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-label"><i data-lucide="clock"></i>定时调度</div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <button class="action-btn" id="sch-enable" onclick="toggleSchedule()"></button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="form-label" style="margin:0">时间:</span>
+              <input type="time" class="ui-input" id="sch-time" value="09:00" style="width:120px;padding:6px 10px;" onchange="saveSchedule()">
+            </div>
+            <span class="mono-val" style="color:var(--accent-blue);" id="sch-status"></span>
+          </div>
+          <div style="margin-top:14px;">
+            <div class="table-container">
+              <table class="data-table">
+                <tbody>
+                  <tr><th style="width:120px">下次触发</th><td id="sch-next" class="mono-val">–</td></tr>
+                  <tr><th>上次触发</th><td id="sch-last" class="mono-val">–</td></tr>
+                  <tr><th>执行汇总</th><td id="sch-summary" class="mono-val">–</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-label"><i data-lucide="list"></i>签到日志</div>
+          <div class="terminal-view" id="signin-log"><span class="row-info">就绪</span></div>
+        </div>
+      </section>
+
+      <!-- 05: 图片搜片 -->
+      <section class="view-panel" id="view-vision">
+        <div class="panel-header">
+          <div class="panel-title"><i data-lucide="image" style="width:20px;height:20px;"></i>截图识别</div>
+        </div>
+
+        <div class="glass-card">
+          <div class="vision-dropzone" id="upload-zone">
+            <div class="dropzone-glyph"><i data-lucide="upload-cloud" style="width:20px;height:20px"></i></div>
+            <div class="dropzone-text">点击上传 / 拖拽 / 粘贴 截图</div>
+          </div>
+          <input type="file" id="upload-input" accept="image/*" class="hidden">
+
+          <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+            <button class="action-btn primary" id="search-img-btn" onclick="doImageSearch()" disabled><i data-lucide="scan"></i>开始识别</button>
+            <span class="mono-val" style="color:var(--text-muted);" id="img-hint"></span>
+          </div>
+
+          <div class="terminal-view hidden" id="img-log" style="margin-top:14px;"><span class="row-info"></span></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-label"><i data-lucide="grid"></i>候选结果</div>
+          <div class="cards-grid" id="img-results"><div class="empty-row">等待上传图片</div></div>
+        </div>
+      </section>
+
+      <!-- 06: 番号检索 -->
+      <section class="view-panel" id="view-keyword">
+        <div class="panel-header">
+          <div class="panel-title"><i data-lucide="search" style="width:20px;height:20px;"></i>番号检索</div>
+        </div>
+
+        <div class="glass-card">
+          <div style="display:flex;gap:10px;">
+            <input type="text" class="ui-input" id="ts-query" placeholder="番号 / 演员 / 关键词" style="flex:1" onkeydown="if(event.key==='Enter')doTextSearch()">
+            <button class="action-btn primary" onclick="doTextSearch()"><i data-lucide="search"></i>搜索</button>
+          </div>
+          <div class="terminal-view hidden" id="ts-log" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-label"><i data-lucide="film"></i>检索结果</div>
+          <div class="cards-grid" id="ts-results"><div class="empty-row">输入关键词进行搜索</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
 
-<script>
-const $ = (sel) => document.querySelector(sel);
-let selectedFile = null;
-let accountsCache = [];
+<!-- Custom Modal -->
+<div class="modal-shade" id="liquid-modal">
+  <div class="modal-window">
+    <div class="modal-top">
+      <div class="modal-heading" id="modal-title">提示</div>
+      <button class="action-btn sm" onclick="LiquidModal.close(null)"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-content" id="modal-body"></div>
+    <div class="modal-bottom" id="modal-actions"></div>
+  </div>
+</div>
 
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
+<div class="hud-stack" id="hud-anchor"></div>
+
+<script>
+/* =========================================================================
+   1. Sidebar Collapse Controller
+   ========================================================================= */
+function toggleSidebar() {
+  const sidebar = document.getElementById('app-sidebar');
+  const collapsed = sidebar.classList.toggle('collapsed');
+  localStorage.setItem('sidebar_collapsed', collapsed ? '1' : '0');
+  lucide.createIcons();
 }
 
-function fmtPoints(p) { return (p ?? '–') + ' 积分'; }
+// Restore saved sidebar state
+if (localStorage.getItem('sidebar_collapsed') === '1') {
+  document.getElementById('app-sidebar').classList.add('collapsed');
+}
 
-/* ---- navigation ---- */
-document.querySelectorAll('.nav-item').forEach(item => {
-  item.addEventListener('click', () => {
-    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    item.classList.add('active');
-    $('#page-' + item.dataset.page).classList.add('active');
+/* =========================================================================
+   2. Liquid Modal & HUD
+   ========================================================================= */
+const LiquidHUD = {
+  toast(message, type = 'info', duration = 3000) {
+    const anchor = document.getElementById('hud-anchor');
+    const toast = document.createElement('div');
+    toast.className = `hud-item toast-${type}`;
+    
+    let icon = 'info';
+    if (type === 'ok') icon = 'check-circle';
+    if (type === 'err') icon = 'alert-circle';
+    if (type === 'warn') icon = 'alert-triangle';
+
+    toast.innerHTML = `<i data-lucide="${icon}" style="width:14px;height:14px;flex:none;"></i><span>${message}</span>`;
+    anchor.appendChild(toast);
     lucide.createIcons();
-    if (item.dataset.page === 'accounts') loadAccounts();
-    if (item.dataset.page === 'overview') refreshOverview();
-    if (item.dataset.page === 'signin') refreshSchedule();
-  });
-});
 
-/* ---- engine status ---- */
+    setTimeout(() => {
+      toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(100%)';
+      setTimeout(() => toast.remove(), 200);
+    }, duration);
+  }
+};
+
+const LiquidModal = {
+  _resolver: null,
+  overlay: document.getElementById('liquid-modal'),
+  titleEl: document.getElementById('modal-title'),
+  bodyEl: document.getElementById('modal-body'),
+  actionsEl: document.getElementById('modal-actions'),
+
+  open(title, renderBody, renderActions) {
+    this.titleEl.textContent = title;
+    this.bodyEl.innerHTML = '';
+    this.actionsEl.innerHTML = '';
+    renderBody(this.bodyEl);
+    renderActions(this.actionsEl);
+    this.overlay.classList.add('active');
+    lucide.createIcons();
+    return new Promise(resolve => { this._resolver = resolve; });
+  },
+
+  close(value) {
+    this.overlay.classList.remove('active');
+    if (this._resolver) {
+      this._resolver(value);
+      this._resolver = null;
+    }
+  },
+
+  confirm(title, promptText, danger = false) {
+    return this.open(title, (body) => {
+      const p = document.createElement('div');
+      p.className = 'mono-val';
+      p.style.color = 'var(--text-primary)';
+      p.textContent = promptText;
+      body.appendChild(p);
+    }, (actions) => {
+      const btnCancel = document.createElement('button');
+      btnCancel.className = 'action-btn sm';
+      btnCancel.textContent = '取消';
+      btnCancel.onclick = () => this.close(false);
+
+      const btnConfirm = document.createElement('button');
+      btnConfirm.className = `action-btn sm ${danger ? 'danger' : 'primary'}`;
+      btnConfirm.textContent = '确认';
+      btnConfirm.onclick = () => this.close(true);
+
+      actions.appendChild(btnCancel);
+      actions.appendChild(btnConfirm);
+    });
+  },
+
+  prompt(title, label, defaultValue = '') {
+    let inputRef = null;
+    return this.open(title, (body) => {
+      const block = document.createElement('div');
+      block.className = 'form-item';
+      block.innerHTML = `<label class="form-label">${label}</label>`;
+      const inp = document.createElement('input');
+      inp.className = 'ui-input';
+      inp.value = defaultValue;
+      block.appendChild(inp);
+      body.appendChild(block);
+      inputRef = inp;
+      setTimeout(() => inp.focus(), 50);
+      inp.onkeydown = (e) => { if (e.key === 'Enter') this.close(inp.value.trim()); };
+    }, (actions) => {
+      const btnCancel = document.createElement('button');
+      btnCancel.className = 'action-btn sm';
+      btnCancel.textContent = '取消';
+      btnCancel.onclick = () => this.close(null);
+
+      const btnSubmit = document.createElement('button');
+      btnSubmit.className = 'action-btn sm primary';
+      btnSubmit.textContent = '保存';
+      btnSubmit.onclick = () => this.close(inputRef ? inputRef.value.trim() : '');
+
+      actions.appendChild(btnCancel);
+      actions.appendChild(btnSubmit);
+    });
+  }
+};
+
+/* =========================================================================
+   3. View Switcher
+   ========================================================================= */
+function switchView(viewId) {
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === viewId);
+  });
+  document.querySelectorAll('.view-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'view-' + viewId);
+  });
+  lucide.createIcons();
+
+  if (viewId === 'overview') refreshOverview();
+  if (viewId === 'accounts') loadAccounts();
+  if (viewId === 'signin') refreshSchedule();
+}
+
+/* =========================================================================
+   4. Health Engine
+   ========================================================================= */
 async function loadEngine() {
   try {
-    const r = await fetch('/api/health').then(r => r.json());
-    const dot = $('#engine-dot'), label = $('#engine-label');
-    if (r.code === 200000) {
-      dot.classList.add('ok');
-      label.textContent = 'engine: ' + r.data.engine;
-      $('#st-engine').textContent = r.data.engine;
+    const res = await fetch('/api/health').then(r => r.json());
+    const dot = document.getElementById('sys-dot');
+    const label = document.getElementById('sys-engine');
+    if (res.code === 200000) {
+      dot.classList.add('online');
+      label.textContent = res.data.engine;
+      document.getElementById('st-engine').textContent = res.data.engine;
     } else {
-      label.textContent = 'offline';
+      dot.classList.remove('online');
+      label.textContent = '离线';
     }
   } catch (e) {
-    $('#engine-dot').classList.remove('ok');
-    $('#engine-label').textContent = 'offline';
+    document.getElementById('sys-dot').classList.remove('online');
+    document.getElementById('sys-engine').textContent = '离线';
   }
 }
 
-/* ---- overview ---- */
+/* =========================================================================
+   5. Overview Data
+   ========================================================================= */
 async function refreshOverview() {
-  const log = $('#ov-log');
+  const log = document.getElementById('ov-log');
   log.innerHTML = '';
   try {
-    const health = await fetch('/api/health').then(r => r.json());
-    const accs = await fetch('/api/accounts').then(r => r.json());
+    const [health, accs] = await Promise.all([
+      fetch('/api/health').then(r => r.json()),
+      fetch('/api/accounts').then(r => r.json())
+    ]);
     const list = (accs.data || []).filter(a => !a.username.startsWith('__'));
     let points = 0, signed = 0;
     for (const a of list) {
       points += (a.points_balance || 0);
       if (a.last_signin_at) signed++;
     }
-    $('#st-accounts').innerHTML = list.length + '<em>个</em>';
-    $('#st-points').innerHTML = points + '<em>积分</em>';
-    $('#st-signed').innerHTML = signed + '<em>/' + list.length + '</em>';
-    $('#st-engine').textContent = health.data.engine;
-    $('#st-dbpath').textContent = health.data.db_path || '–';
-    $('#st-dbmigrated').textContent = health.data.migrated_from
-      ? '（已自动迁移旧数据）' : '';
+    document.getElementById('st-accounts').innerHTML = list.length + '<em>个</em>';
+    document.getElementById('st-points').innerHTML = points + '<em>分</em>';
+    document.getElementById('st-signed').innerHTML = signed + '<em>/' + list.length + '</em>';
+    document.getElementById('st-engine').textContent = health.data?.engine || '–';
+    document.getElementById('st-dbpath').textContent = health.data?.db_path || '–';
+
     list.slice().reverse().slice(0, 20).forEach(a => {
-      log.appendChild(el('span', 'info-line',
-        `[${a.created_at || ''}] 账号 ${a.username} · 积分 ${a.points_balance ?? 0} · 状态 ${a.status || 'ok'}\n`));
+      const line = document.createElement('div');
+      line.className = 'row-info';
+      line.textContent = `[${a.created_at || '–'}] 序号:${a.id} @${a.username} · ${a.points_balance || 0}积分 · 状态:${a.status || '正常'}`;
+      log.appendChild(line);
     });
-    if (!list.length) log.appendChild(el('span', 'info-line', '暂无账号\n'));
+    if (!list.length) {
+      log.innerHTML = '<div class="row-info">暂无账号数据</div>';
+    }
   } catch (e) {
-    log.appendChild(el('span', 'err-line', '加载失败: ' + e + '\n'));
+    log.innerHTML = `<div class="row-err">加载异常: ${e}</div>`;
   }
   loadEngine();
 }
 
-/* ---- accounts ---- */
+/* =========================================================================
+   6. Accounts Management
+   ========================================================================= */
+let accountsCache = [];
+
 async function loadAccounts() {
   try {
-    const r = await fetch('/api/accounts').then(r => r.json());
-    accountsCache = r.data || [];
-    const body = $('#accounts-body');
-    body.innerHTML = '';
+    const res = await fetch('/api/accounts').then(r => r.json());
+    accountsCache = res.data || [];
+    const tbody = document.getElementById('accounts-body');
+    tbody.innerHTML = '';
     const list = accountsCache.filter(a => !a.username.startsWith('__'));
-    $('#accounts-empty').classList.toggle('hidden', list.length > 0);
+    document.getElementById('accounts-empty').classList.toggle('hidden', list.length > 0);
+
     for (const a of list) {
-      const tr = el('tr');
-      tr.appendChild(el('td', 'code', String(a.id)));
-      tr.appendChild(el('td', 'code', a.username));
-      tr.appendChild(el('td', '', fmtPoints(a.points_balance)));
-      tr.appendChild(el('td', 'code', a.invite_code || '–'));
-      tr.appendChild(el('td', 'code', a.proxy ? a.proxy.replace(/:\/\/[^@]+@/, '://***@') : '无'));
+      const tr = document.createElement('tr');
 
-      const st = el('td');
-      const badge = el('span', 'badge ' + (a.status === 'ok' ? 'ok' : (a.status === 'error' ? 'err' : 'warn')),
-        a.status || 'ok');
-      st.appendChild(badge);
-      tr.appendChild(st);
+      const tdId = document.createElement('td');
+      tdId.className = 'mono-val';
+      tdId.textContent = a.id;
+      tr.appendChild(tdId);
 
-      tr.appendChild(el('td', 'muted', a.last_signin_at || '从未'));
+      const tdUser = document.createElement('td');
+      tdUser.className = 'mono-val';
+      tdUser.style.fontWeight = '700';
+      tdUser.textContent = a.username;
+      tr.appendChild(tdUser);
 
-      const ops = el('td');
-      const bar = el('div', 'action-bar');
-      bar.style.gap = '6px';
+      const tdPts = document.createElement('td');
+      tdPts.className = 'mono-val';
+      tdPts.style.color = '#34d399';
+      tdPts.textContent = `${a.points_balance ?? 0} 分`;
+      tr.appendChild(tdPts);
 
-      const btnProxy = el('button', 'btn sm');
-      btnProxy.innerHTML = '<i data-lucide="globe"></i>代理';
-      btnProxy.onclick = () => editProxy(a.id);
-      bar.appendChild(btnProxy);
+      const tdInv = document.createElement('td');
+      tdInv.className = 'mono-val';
+      tdInv.textContent = a.invite_code || '–';
+      tr.appendChild(tdInv);
 
-      const btnSign = el('button', 'btn sm');
-      btnSign.innerHTML = '<i data-lucide="calendar-check"></i>签到';
-      btnSign.onclick = () => signinOne(a.id, btnSign);
-      bar.appendChild(btnSign);
+      const tdProxy = document.createElement('td');
+      tdProxy.className = 'mono-val';
+      tdProxy.style.color = 'var(--text-muted)';
+      tdProxy.textContent = a.proxy ? a.proxy.replace(/:\/\/[^@]+@/, '://***@') : '直连';
+      tr.appendChild(tdProxy);
 
-      const btnDel = el('button', 'btn sm danger');
+      const tdSt = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `status-tag ${a.status === 'ok' ? 'ok' : a.status === 'error' ? 'err' : 'warn'}`;
+      badge.textContent = a.status === 'ok' ? '正常' : (a.status === 'error' ? '异常' : a.status || '正常');
+      tdSt.appendChild(badge);
+      tr.appendChild(tdSt);
+
+      const tdSign = document.createElement('td');
+      tdSign.className = 'mono-val';
+      tdSign.style.color = 'var(--text-muted)';
+      tdSign.textContent = a.last_signin_at || '从未';
+      tr.appendChild(tdSign);
+
+      const tdOps = document.createElement('td');
+      const opBar = document.createElement('div');
+      opBar.style.display = 'flex';
+      opBar.style.gap = '6px';
+
+      const btnPx = document.createElement('button');
+      btnPx.className = 'action-btn sm';
+      btnPx.innerHTML = '<i data-lucide="globe"></i>代理';
+      btnPx.onclick = () => modalEditProxy(a.id);
+      opBar.appendChild(btnPx);
+
+      const btnSg = document.createElement('button');
+      btnSg.className = 'action-btn sm';
+      btnSg.innerHTML = '<i data-lucide="check"></i>签到';
+      btnSg.onclick = () => signinOne(a.id, btnSg);
+      opBar.appendChild(btnSg);
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'action-btn sm danger';
       btnDel.innerHTML = '<i data-lucide="trash-2"></i>';
-      btnDel.onclick = () => deleteAccount(a.id);
-      bar.appendChild(btnDel);
+      btnDel.onclick = () => modalDeleteAccount(a.id);
+      opBar.appendChild(btnDel);
 
-      ops.appendChild(bar);
-      tr.appendChild(ops);
-      body.appendChild(tr);
+      tdOps.appendChild(opBar);
+      tr.appendChild(tdOps);
+      tbody.appendChild(tr);
     }
     lucide.createIcons();
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    LiquidHUD.toast('账号加载失败', 'err');
+  }
 }
 
-function openAddAccount() {
-  const u = prompt('用户名（6-20位，无 @ 空格斜杠）');
-  if (!u) return;
-  const p = prompt('密码（至少6位）');
-  if (!p) return;
-  fetch('/api/accounts', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({username: u, password: p})
-  }).then(r => r.json()).then(r => {
-    if (r.code === 200000) { loadAccounts(); }
-    else alert(r.message);
+async function modalAddAccount() {
+  let userInp, passInp;
+  const result = await LiquidModal.open('添加账号', (body) => {
+    const f1 = document.createElement('div');
+    f1.className = 'form-item';
+    f1.style.marginBottom = '12px';
+    f1.innerHTML = `<label class="form-label">用户名</label>`;
+    userInp = document.createElement('input');
+    userInp.className = 'ui-input';
+    userInp.placeholder = '6-20位字符';
+    f1.appendChild(userInp);
+
+    const f2 = document.createElement('div');
+    f2.className = 'form-item';
+    f2.innerHTML = `<label class="form-label">密码</label>`;
+    passInp = document.createElement('input');
+    passInp.type = 'password';
+    passInp.className = 'ui-input';
+    passInp.placeholder = '至少6位字符';
+    f2.appendChild(passInp);
+
+    body.appendChild(f1);
+    body.appendChild(f2);
+    setTimeout(() => userInp.focus(), 50);
+  }, (actions) => {
+    const btnCancel = document.createElement('button');
+    btnCancel.className = 'action-btn sm';
+    btnCancel.textContent = '取消';
+    btnCancel.onclick = () => LiquidModal.close(null);
+
+    const btnSubmit = document.createElement('button');
+    btnSubmit.className = 'action-btn sm primary';
+    btnSubmit.textContent = '提交';
+    btnSubmit.onclick = () => {
+      const u = userInp.value.trim();
+      const p = passInp.value.trim();
+      if (!u || !p) {
+        LiquidHUD.toast('请填写完整信息', 'warn');
+        return;
+      }
+      LiquidModal.close({ username: u, password: p });
+    };
+
+    actions.appendChild(btnCancel);
+    actions.appendChild(btnSubmit);
   });
+
+  if (!result) return;
+  try {
+    const res = await fetch('/api/accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(result)
+    }).then(r => r.json());
+
+    if (res.code === 200000) {
+      LiquidHUD.toast('账号添加成功', 'ok');
+      loadAccounts();
+    } else {
+      LiquidHUD.toast(res.message || '添加失败', 'err');
+    }
+  } catch (e) {
+    LiquidHUD.toast('请求失败', 'err');
+  }
 }
 
-function editProxy(id) {
-  const a = accountsCache.find(x => x.id === id);
-  const px = prompt('代理（留空清除）', a.proxy || '');
-  if (px === null) return;
-  fetch('/api/accounts/' + id, {
-    method: 'PATCH', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({proxy: px.trim() || null})
-  }).then(r => r.json()).then(r => {
-    if (r.code === 200000) loadAccounts();
-    else alert(r.message);
-  });
+async function modalEditProxy(id) {
+  const acc = accountsCache.find(x => x.id === id);
+  if (!acc) return;
+  const newProxy = await LiquidModal.prompt('配置代理', `账号 @${acc.username}`, acc.proxy || '');
+  if (newProxy === null) return;
+
+  try {
+    const res = await fetch('/api/accounts/' + id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ proxy: newProxy.trim() || null })
+    }).then(r => r.json());
+
+    if (res.code === 200000) {
+      LiquidHUD.toast('代理配置已更新', 'ok');
+      loadAccounts();
+    } else {
+      LiquidHUD.toast(res.message || '更新失败', 'err');
+    }
+  } catch (e) {
+    LiquidHUD.toast('请求失败', 'err');
+  }
 }
 
-function deleteAccount(id) {
-  const a = accountsCache.find(x => x.id === id);
-  if (!confirm('删除账号 ' + a.username + ' ?')) return;
-  fetch('/api/accounts/' + id, {method: 'DELETE'}).then(r => r.json()).then(r => {
-    if (r.code === 200000) loadAccounts();
-  });
+async function modalDeleteAccount(id) {
+  const acc = accountsCache.find(x => x.id === id);
+  if (!acc) return;
+  const ok = await LiquidModal.confirm('删除账号', `确认删除账号 @${acc.username}？`, true);
+  if (!ok) return;
+
+  try {
+    const res = await fetch('/api/accounts/' + id, { method: 'DELETE' }).then(r => r.json());
+    if (res.code === 200000) {
+      LiquidHUD.toast('账号已删除', 'ok');
+      loadAccounts();
+    } else {
+      LiquidHUD.toast(res.message || '删除失败', 'err');
+    }
+  } catch (e) {
+    LiquidHUD.toast('请求失败', 'err');
+  }
 }
 
 async function signinOne(id, btn) {
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>';
+  btn.innerHTML = '<span class="spin-wheel"></span>';
   try {
-    const r = await fetch('/api/accounts/' + id + '/signin').then(r => r.json());
-    if (r.code === 200000) alert('签到成功 +' + (r.data?.points_earned || 0) + ' 积分');
-    else if (r.code === 400000 && r.message?.includes('已签到')) alert('今日已签到');
-    else alert(r.message || '签到失败');
-  } catch (e) { alert('失败: ' + e); }
+    const res = await fetch('/api/accounts/' + id + '/signin').then(r => r.json());
+    if (res.code === 200000) {
+      LiquidHUD.toast(`签到成功 +${res.data?.points_earned || 0} 积分`, 'ok');
+    } else if (res.code === 400000 && res.message?.includes('已签到')) {
+      LiquidHUD.toast('今日已签到', 'info');
+    } else {
+      LiquidHUD.toast(res.message || '签到失败', 'err');
+    }
+  } catch (e) {
+    LiquidHUD.toast('签到异常', 'err');
+  }
   loadAccounts();
 }
 
-/* ---- register (background task + pause/resume/abort) ---- */
+/* =========================================================================
+   7. Batch Register
+   ========================================================================= */
 let regTaskId = null;
 let regPollTimer = null;
 let regLastLogIdx = 0;
 
-function appendLog(logEl, line, cls) {
-  const s = el('span', cls || '', line + '\n');
-  logEl.appendChild(s);
-  logEl.scrollTop = logEl.scrollHeight;
+function appendRegLog(line, level) {
+  const log = document.getElementById('reg-log');
+  const d = document.createElement('div');
+  d.className = level === 'ok' ? 'row-ok' : level === 'err' ? 'row-err' : 'row-info';
+  d.textContent = line;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
 }
 
-function setRegControls(state) {
-  const running = state === 'running';
-  const paused = state === 'paused';
-  const active = running || paused;
-  $('#reg-start').disabled = active;
-  $('#reg-start').classList.toggle('hidden', active);
-  $('#reg-pause').classList.toggle('hidden', !running);
-  $('#reg-resume').classList.toggle('hidden', !paused);
-  $('#reg-abort').classList.toggle('hidden', !active);
-  $('#reg-hint').textContent = active
-    ? ({running: '注册进行中', paused: '已暂停', aborting: '正在中止...'}[state] || state)
-    : '';
+function setRegUIState(state) {
+  const active = (state === 'running' || state === 'paused');
+  document.getElementById('reg-start').classList.toggle('hidden', active);
+  document.getElementById('reg-pause').classList.toggle('hidden', state !== 'running');
+  document.getElementById('reg-resume').classList.toggle('hidden', state !== 'paused');
+  document.getElementById('reg-abort').classList.toggle('hidden', !active);
   lucide.createIcons();
 }
 
-function stopRegPolling() {
-  if (regPollTimer) { clearInterval(regPollTimer); regPollTimer = null; }
-}
-
 async function startRegister() {
-  const log = $('#reg-log');
+  const log = document.getElementById('reg-log');
   log.innerHTML = '';
   regLastLogIdx = 0;
 
-  const proxies = $('#reg-proxies').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const proxies = document.getElementById('reg-proxies').value.split('\n').map(s => s.trim()).filter(Boolean);
   const payload = {
-    count: parseInt($('#reg-count').value) || 1,
-    engine: $('#reg-engine').value,
-    interval: parseFloat($('#reg-interval').value) || 3,
-    proxy: $('#reg-proxy').value.trim() || null,
+    count: parseInt(document.getElementById('reg-count').value) || 1,
+    engine: document.getElementById('reg-engine').value,
+    interval: parseFloat(document.getElementById('reg-interval').value) || 3,
+    proxy: document.getElementById('reg-proxy').value.trim() || null,
     proxies: proxies.length ? proxies : null
   };
-  if (!proxies.length && !payload.proxy) payload.proxies = null;
 
   try {
-    const r = await fetch('/api/register', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     }).then(r => r.json());
-    if (r.code !== 200000) {
-      appendLog(log, '任务创建失败: ' + r.message, 'err-line');
+
+    if (res.code !== 200000) {
+      appendRegLog(`任务创建失败: ${res.message}`, 'err');
       return;
     }
-    regTaskId = r.data.task_id;
-    setRegControls('running');
+
+    regTaskId = res.data.task_id;
+    setRegUIState('running');
+    LiquidHUD.toast('注册任务已启动', 'info');
     pollRegTask();
     regPollTimer = setInterval(pollRegTask, 1500);
   } catch (e) {
-    appendLog(log, '请求异常: ' + e, 'err-line');
+    appendRegLog(`请求异常: ${e}`, 'err');
   }
 }
 
 async function pollRegTask() {
   if (!regTaskId) return;
   try {
-    const r = await fetch(`/api/register/tasks/${regTaskId}/log?since=${regLastLogIdx}`)
-      .then(r => r.json());
-    if (r.code !== 200000) return;
-    const d = r.data;
+    const res = await fetch(`/api/register/tasks/${regTaskId}/log?since=${regLastLogIdx}`).then(r => r.json());
+    if (res.code !== 200000) return;
+    const d = res.data;
     for (const l of d.logs || []) {
-      appendLog($('#reg-log'), l.text, l.level === 'ok' ? 'ok-line'
-        : l.level === 'err' ? 'err-line' : 'info-line');
+      appendRegLog(l.text, l.level);
     }
     regLastLogIdx = d.next;
-    $('#reg-progress').textContent = `${d.done}/${d.total}`;
-    setRegControls(d.state);
+    document.getElementById('reg-progress').textContent = `[ ${d.done} / ${d.total} ]`;
+    setRegUIState(d.state);
+
     if (['finished', 'aborted', 'error'].includes(d.state)) {
-      stopRegPolling();
+      clearInterval(regPollTimer);
+      regPollTimer = null;
       regTaskId = null;
-      $('#reg-progress').textContent = d.state === 'finished' ? '完成'
-        : d.state === 'aborted' ? '已中止' : '出错';
+      LiquidHUD.toast(d.state === 'finished' ? '注册完成' : (d.state === 'aborted' ? '已中止' : '任务异常'), d.state === 'finished' ? 'ok' : 'warn');
       if (d.state === 'finished') loadAccounts();
     }
-  } catch (e) { /* 网络抖动忽略 */ }
+  } catch (e) {}
 }
 
 async function ctrlRegister(action) {
   if (!regTaskId) return;
   try {
-    const r = await fetch(`/api/register/tasks/${regTaskId}/${action}`, {method: 'POST'})
-      .then(r => r.json());
-    if (r.code !== 200000) {
-      appendLog($('#reg-log'), r.message || '操作失败', 'err-line');
-      return;
+    const res = await fetch(`/api/register/tasks/${regTaskId}/${action}`, { method: 'POST' }).then(r => r.json());
+    if (res.code !== 200000) {
+      appendRegLog(`操作失败: ${res.message}`, 'err');
     }
     pollRegTask();
   } catch (e) {
-    appendLog($('#reg-log'), '操作请求失败: ' + e, 'err-line');
+    appendRegLog(`操作请求异常: ${e}`, 'err');
   }
 }
 
-/* ---- signin all + schedule ---- */
+/* =========================================================================
+   8. Signin Automation
+   ========================================================================= */
 async function runSigninAll() {
-  const btn = $('#signin-all-btn');
-  const log = $('#signin-log');
+  const btn = document.getElementById('signin-all-btn');
+  const log = document.getElementById('signin-log');
   log.innerHTML = '';
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>签到中...';
+  btn.innerHTML = '<span class="spin-wheel"></span> 签到中';
+
   try {
-    const r = await fetch('/api/signin/all', {method: 'POST'}).then(r => r.json());
-    if (r.code !== 200000) { appendLog(log, '失败: ' + r.message, 'err-line'); return; }
-    for (const item of r.data || []) {
-      if (item.ok) appendLog(log,
-        `[+] ${item.username}  +${item.points_earned || 0} 积分  (连续 ${item.consecutive_days || 0} 天)`, 'ok-line');
-      else if (item.already) appendLog(log, `[=] ${item.username}  今日已签到`, 'info-line');
-      else appendLog(log, `[-] ${item.username}  ${item.error || item.message || '失败'}`, 'err-line');
+    const res = await fetch('/api/signin/all', { method: 'POST' }).then(r => r.json());
+    if (res.code !== 200000) {
+      log.innerHTML = `<div class="row-err">失败: ${res.message}</div>`;
+      return;
     }
+    for (const item of res.data || []) {
+      const line = document.createElement('div');
+      if (item.ok) {
+        line.className = 'row-ok';
+        line.textContent = `[+] @${item.username}  +${item.points_earned || 0} 积分  (连续: ${item.consecutive_days || 0}天)`;
+      } else if (item.already) {
+        line.className = 'row-info';
+        line.textContent = `[=] @${item.username}  今日已签到`;
+      } else {
+        line.className = 'row-err';
+        line.textContent = `[-] @${item.username}  ${item.error || item.message || '失败'}`;
+      }
+      log.appendChild(line);
+    }
+    LiquidHUD.toast('批量签到完成', 'ok');
     refreshSchedule();
-  } catch (e) { appendLog(log, '请求异常: ' + e, 'err-line'); }
-  finally {
+  } catch (e) {
+    log.innerHTML = `<div class="row-err">请求异常: ${e}</div>`;
+  } finally {
     btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="calendar-check"></i>立即全部签到';
+    btn.innerHTML = '<i data-lucide="check-check"></i>全部签到';
     lucide.createIcons();
   }
 }
 
 async function refreshSchedule() {
   try {
-    const r = await fetch('/api/signin/schedule').then(r => r.json());
-    if (r.code !== 200000) return;
-    const s = r.data;
-    const btn = $('#sch-enable');
+    const res = await fetch('/api/signin/schedule').then(r => r.json());
+    if (res.code !== 200000) return;
+    const s = res.data;
+    const btn = document.getElementById('sch-enable');
     if (s.enabled) {
-      btn.innerHTML = '<i data-lucide="toggle-right"></i>定时已开启';
-      btn.classList.add('primary');
+      btn.innerHTML = '<i data-lucide="power"></i>已开启';
+      btn.className = 'action-btn sm accent';
     } else {
-      btn.innerHTML = '<i data-lucide="toggle-left"></i>定时关闭';
-      btn.classList.remove('primary');
+      btn.innerHTML = '<i data-lucide="power-off"></i>已关闭';
+      btn.className = 'action-btn sm';
     }
-    $('#sch-time').value = s.time || '09:00';
-    $('#sch-next').textContent = s.next_run_at || '–';
-    $('#sch-last').textContent = s.last_run_at
-      ? s.last_run_at + (s.running ? ' (执行中)' : '') : '–';
-    $('#sch-summary').textContent = s.last_summary || '–';
-    $('#sch-status').textContent = s.running ? '执行中...' : '';
+    document.getElementById('sch-time').value = s.time || '09:00';
+    document.getElementById('sch-next').textContent = s.next_run_at || '–';
+    document.getElementById('sch-last').textContent = s.last_run_at ? (s.last_run_at + (s.running ? ' [执行中]' : '')) : '–';
+    document.getElementById('sch-summary').textContent = s.last_summary || '–';
+    document.getElementById('sch-status').textContent = s.running ? '执行中' : '';
     lucide.createIcons();
-  } catch (e) { /* ignore */ }
+  } catch (e) {}
 }
 
 async function toggleSchedule() {
   try {
-    const r = await fetch('/api/signin/schedule', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({enabled: !$('#sch-enable').classList.contains('primary')})
-    }).then(r => r.json());
-    if (r.code !== 200000) return;
+    const btn = document.getElementById('sch-enable');
+    const enabled = !btn.classList.contains('accent');
+    await fetch('/api/signin/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled })
+    });
+    LiquidHUD.toast(`定时签到${enabled ? '已开启' : '已关闭'}`, 'info');
     refreshSchedule();
-  } catch (e) { /* ignore */ }
+  } catch (e) {}
 }
 
 async function saveSchedule() {
-  const t = $('#sch-time').value;
+  const t = document.getElementById('sch-time').value;
   if (!t) return;
   await fetch('/api/signin/schedule', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({time: t})
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ time: t })
   });
+  LiquidHUD.toast('时间已保存', 'ok');
   refreshSchedule();
 }
 
-/* ---- image search ---- */
-const zone = $('#upload-zone');
-zone.addEventListener('click', () => $('#upload-input').click());
-zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
-zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
-zone.addEventListener('drop', e => {
-  e.preventDefault(); zone.classList.remove('drag');
-  if (e.dataTransfer.files[0]) setImage(e.dataTransfer.files[0]);
+/* =========================================================================
+   9. Vision Recognition
+   ========================================================================= */
+let selectedVisionFile = null;
+const zone = document.getElementById('upload-zone');
+const uploadInp = document.getElementById('upload-input');
+
+zone.addEventListener('click', () => uploadInp.click());
+zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) setVisionFile(e.dataTransfer.files[0]);
 });
-window.addEventListener('paste', e => {
+
+window.addEventListener('paste', (e) => {
   const f = e.clipboardData?.files?.[0];
-  if (f && f.type.startsWith('image/') &&
-      document.querySelector('.nav-item.active')?.dataset.page === 'search') setImage(f);
+  if (f && f.type.startsWith('image/')) {
+    setVisionFile(f);
+    switchView('vision');
+  }
 });
-$('#upload-input').addEventListener('change', e => {
-  if (e.target.files[0]) setImage(e.target.files[0]);
+
+uploadInp.addEventListener('change', (e) => {
+  if (e.target.files[0]) setVisionFile(e.target.files[0]);
   e.target.value = '';
 });
 
-function setImage(file) {
-  selectedFile = file;
+function setVisionFile(file) {
+  selectedVisionFile = file;
   const url = URL.createObjectURL(file);
-  zone.innerHTML = `<img src="${url}" style="max-height:200px;border-radius:8px;display:block;margin:0 auto;max-width:100%">`;
-  $('#search-img-btn').disabled = false;
-  $('#img-hint').textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+  zone.innerHTML = `<img src="${url}" style="max-height:220px;border-radius:var(--radius-md);max-width:100%;box-shadow:0 8px 24px rgba(0,0,0,0.5);">`;
+  document.getElementById('search-img-btn').disabled = false;
+  document.getElementById('img-hint').textContent = `${file.name} · ${(file.size / 1024).toFixed(0)} KB`;
 }
 
 async function doImageSearch() {
-  if (!selectedFile) return;
-  const btn = $('#search-img-btn');
-  const log = $('#img-log');
+  if (!selectedVisionFile) return;
+  const btn = document.getElementById('search-img-btn');
+  const log = document.getElementById('img-log');
+  const resultsBox = document.getElementById('img-results');
+
   log.classList.remove('hidden');
-  log.innerHTML = '';
+  log.innerHTML = '<div class="row-info">上传图片并识别中...</div>';
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>识别中...';
+  btn.innerHTML = '<span class="spin-wheel"></span> 识别中';
+
   const fd = new FormData();
-  fd.append('file', selectedFile);
+  fd.append('file', selectedVisionFile);
   fd.append('poll', '1');
+
   try {
-    appendLog(log, '上传图片并等待 AI 识别（最长 120s）...', 'info-line');
-    const r = await fetch('/api/search/image', {method: 'POST', body: fd}).then(r => r.json());
-    if (r.code !== 200000) {
-      appendLog(log, '识别失败: ' + r.message, 'err-line');
+    const res = await fetch('/api/search/image', { method: 'POST', body: fd }).then(r => r.json());
+    if (res.code !== 200000) {
+      log.innerHTML = `<div class="row-err">识别失败: ${res.message}</div>`;
       return;
     }
-    const d = r.data;
-    appendLog(log, `使用账号 ${d.account} (id=${d.account_id}) · engine=${d.engine}`, 'accent-line');
-    appendLog(log, '结果页: ' + d.result_url, 'info-line');
-    const box = $('#img-results');
-    box.innerHTML = '';
+    const d = res.data;
+    log.innerHTML = `
+      <div class="row-accent">使用账号: @${d.account} (ID:${d.account_id}) · 引擎:${d.engine}</div>
+      <div class="row-info">页面链接: ${d.result_url}</div>
+    `;
+
+    resultsBox.innerHTML = '';
     if (d.matches && d.matches.length) {
       d.matches.forEach((m, i) => {
-        const item = el('div', 'result-item');
-        item.appendChild(el('span', 'result-idx', '#' + (i + 1)));
-        item.appendChild(el('span', 'result-code', m.code));
-        const a = el('a', 'result-url', '查看 ↗');
-        a.href = m.url; a.target = '_blank';
-        item.appendChild(a);
-        box.appendChild(item);
+        const card = document.createElement('div');
+        card.className = 'res-card';
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="res-idx">#${i + 1}</span>
+            <span class="res-code">${m.code}</span>
+          </div>
+          <a href="${m.url}" target="_blank" class="res-link">查看 <i data-lucide="external-link" style="width:12px;height:12px"></i></a>
+        `;
+        resultsBox.appendChild(card);
       });
+      LiquidHUD.toast(`识别到 ${d.matches.length} 条结果`, 'ok');
     } else {
-      box.appendChild(el('div', 'empty', '未识别到结果'));
+      resultsBox.innerHTML = '<div class="empty-row">未检索到匹配结果</div>';
     }
   } catch (e) {
-    appendLog(log, '请求异常: ' + e, 'err-line');
+    log.innerHTML = `<div class="row-err">识别异常: ${e}</div>`;
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="image"></i>开始识别';
+    btn.innerHTML = '<i data-lucide="scan"></i>开始识别';
     lucide.createIcons();
   }
 }
 
-/* ---- text search ---- */
+/* =========================================================================
+   10. Keyword Search
+   ========================================================================= */
 async function doTextSearch() {
-  const q = $('#ts-query').value.trim();
+  const q = document.getElementById('ts-query').value.trim();
   if (!q) return;
-  const log = $('#ts-log');
+
+  const log = document.getElementById('ts-log');
+  const resultsBox = document.getElementById('ts-results');
+
   log.classList.remove('hidden');
-  log.innerHTML = '';
-  const box = $('#ts-results');
-  box.innerHTML = '<div class="empty"><span class="spinner"></span> 搜索中...</div>';
+  log.innerHTML = '<div class="row-info">检索中...</div>';
+  resultsBox.innerHTML = '<div class="empty-row"><span class="spin-wheel"></span> 正在检索</div>';
+
   try {
-    const r = await fetch('/api/search/text?q=' + encodeURIComponent(q)).then(r => r.json());
-    if (r.code !== 200000) {
-      log.appendChild(el('span', 'err-line', '搜索失败: ' + r.message + '\n'));
-      box.innerHTML = '<div class="empty">搜索失败</div>';
+    const res = await fetch('/api/search/text?q=' + encodeURIComponent(q)).then(r => r.json());
+    if (res.code !== 200000) {
+      log.innerHTML = `<div class="row-err">检索失败: ${res.message}</div>`;
+      resultsBox.innerHTML = '<div class="empty-row">检索异常</div>';
       return;
     }
-    log.appendChild(el('span', 'accent-line',
-      `账号 ${r.data.account} (id=${r.data.account_id}) · engine=${r.data.engine}\n`));
-    box.innerHTML = '';
-    const list = r.data.results || [];
-    if (!list.length) { box.appendChild(el('div', 'empty', '无结果')); return; }
+
+    log.innerHTML = `<div class="row-accent">使用账号: @${res.data.account} (ID:${res.data.account_id}) · 引擎:${res.data.engine}</div>`;
+    resultsBox.innerHTML = '';
+    const list = res.data.results || [];
+    if (!list.length) {
+      resultsBox.innerHTML = '<div class="empty-row">无匹配结果</div>';
+      return;
+    }
+
     list.forEach((m, i) => {
-      const item = el('div', 'result-item');
-      item.appendChild(el('span', 'result-idx', '#' + (i + 1)));
-      item.appendChild(el('span', 'result-code', m.code));
-      const a = el('a', 'result-url', '查看 ↗');
-      a.href = m.url; a.target = '_blank';
-      item.appendChild(a);
-      box.appendChild(item);
+      const card = document.createElement('div');
+      card.className = 'res-card';
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="res-idx">#${i + 1}</span>
+          <span class="res-code">${m.code}</span>
+        </div>
+        <a href="${m.url}" target="_blank" class="res-link">查看 <i data-lucide="external-link" style="width:12px;height:12px"></i></a>
+      `;
+      resultsBox.appendChild(card);
     });
+    LiquidHUD.toast(`找到 ${list.length} 条结果`, 'ok');
   } catch (e) {
-    log.appendChild(el('span', 'err-line', '请求异常: ' + e + '\n'));
+    log.innerHTML = `<div class="row-err">请求异常: ${e}</div>`;
+  } finally {
+    lucide.createIcons();
   }
 }
 
+// Boot
+lucide.createIcons();
 loadEngine();
 refreshOverview();
 </script>
